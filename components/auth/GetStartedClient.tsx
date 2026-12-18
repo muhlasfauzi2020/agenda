@@ -158,8 +158,8 @@ export default function GetStartedClient() {
                 </div>
 
                 <h1 className="font-display text-[1.6rem] sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.18] tracking-tight">
-                  Kelola Agenda, Catatan &amp; Tindak Lanjut dalam{" "}
-                  <span className="text-primary-600">Satu Ruang</span>
+                  Kelola Kegiatan, Undangan dan Catatan dalam{" "}
+                  <span className="text-primary-600">AGENDAKU</span>
                 </h1>
 
                 <p className="text-xs sm:text-base text-slate-600 leading-relaxed max-w-xl">
