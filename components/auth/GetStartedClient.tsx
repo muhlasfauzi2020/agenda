@@ -137,8 +137,8 @@ export default function GetStartedClient() {
               <span className="block font-display font-bold text-sm sm:text-lg text-slate-800 leading-tight">
                 AGENDAKU
               </span>
-              <span className="block text-[10px] sm:text-[11px] text-slate-500 truncate">
-                Agenda Kepala Sekolah
+              <span className="block text-[10px] sm:text-[11px] text-slate-500 leading-snug">
+                Aplikasi Digital Efektif Untuk Data Kegiatanku
               </span>
             </div>
           </Link>
