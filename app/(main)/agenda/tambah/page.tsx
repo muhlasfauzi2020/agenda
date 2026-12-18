@@ -43,6 +43,7 @@ export default function TambahAgendaPage() {
     catatan_lain: "",
     ada_undangan: false,
     nomor_undangan: "",
+    tanggal_surat: "",
   });
 
   function set(key: string, value: string) {
@@ -128,7 +129,7 @@ export default function TambahAgendaPage() {
     }
 
     if (!form.judul.trim()) {
-      setError("Judul wajib diisi");
+      setError("Nama kegiatan wajib diisi");
       return;
     }
     if (!form.tanggal_mulai) {
@@ -190,6 +191,7 @@ export default function TambahAgendaPage() {
       catatan_lain: form.catatan_lain.trim() || null,
       ada_undangan: form.ada_undangan,
       nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
+      tanggal_surat: form.ada_undangan ? form.tanggal_surat || null : null,
       file_undangan: form.ada_undangan ? fileUrl : null,
       status: "planned",
     }));
@@ -222,7 +224,7 @@ export default function TambahAgendaPage() {
 
           <div>
             <label className="label">
-              Judul Kegiatan <span className="text-red-400">*</span>
+              Nama Kegiatan <span className="text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -350,7 +352,12 @@ export default function TambahAgendaPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setForm((f) => ({ ...f, ada_undangan: false, nomor_undangan: "" }));
+                  setForm((f) => ({
+                    ...f,
+                    ada_undangan: false,
+                    nomor_undangan: "",
+                    tanggal_surat: "",
+                  }));
                   setFile(null);
                   setFileNote("");
                   if (fileRef.current) fileRef.current.value = "";
@@ -379,15 +386,26 @@ export default function TambahAgendaPage() {
 
           {form.ada_undangan && (
             <div className="space-y-3 pt-1">
-              <div>
-                <label className="label">Nomor Surat / Nomor Undangan</label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder="Contoh: 421.3/125/SMAN1/2026"
-                  value={form.nomor_undangan}
-                  onChange={(e) => set("nomor_undangan", e.target.value)}
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="label">Nomor Surat</label>
+                  <input
+                    type="text"
+                    className="input"
+                    placeholder="Contoh: 421.3/125/SMAN1/2026"
+                    value={form.nomor_undangan}
+                    onChange={(e) => set("nomor_undangan", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="label">Tanggal Surat</label>
+                  <input
+                    type="date"
+                    className="input"
+                    value={form.tanggal_surat}
+                    onChange={(e) => set("tanggal_surat", e.target.value)}
+                  />
+                </div>
               </div>
 
               <div>

@@ -42,7 +42,7 @@ function formatRows(list: Agenda[]) {
 function toCsv(list: Agenda[]) {
   const headers = [
     "No",
-    "Judul",
+    "Nama Kegiatan",
     "Kategori",
     "Status",
     "Tanggal",
@@ -110,7 +110,7 @@ function toExcelHtml(list: Agenda[]) {
           <thead>
             <tr>
               <th>No</th>
-              <th>Judul</th>
+              <th>Nama Kegiatan</th>
               <th>Kategori</th>
               <th>Status</th>
               <th>Tanggal</th>

@@ -18,6 +18,7 @@ export interface Agenda {
   catatan_lain?: string | null;
   ada_undangan?: boolean;
   nomor_undangan?: string | null;
+  tanggal_surat?: string | null;
   file_undangan: string | null;
   status: StatusAgenda;
   created_at?: string;
@@ -38,6 +39,7 @@ export interface TindakLanjut {
   id: string;
   agenda_id: string;
   deskripsi: string;
+  foto_url?: string | null;
   disposisi_ke?: string | null;
   deadline: string | null;
   status: StatusTindakLanjut;

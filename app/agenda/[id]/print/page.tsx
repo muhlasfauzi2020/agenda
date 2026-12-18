@@ -86,7 +86,7 @@ export default async function AgendaDetailPrintPage({
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-bold text-slate-800">
-              Cetak Notulen &amp; Laporan Kegiatan
+              Cetak Laporan Kegiatan
             </p>
             <p className="text-xs text-slate-500">
               Siap cetak A4 atau simpan sebagai PDF
@@ -99,7 +99,7 @@ export default async function AgendaDetailPrintPage({
       <main className="print-sheet max-w-4xl mx-auto px-5 py-6 print:px-0 print:py-0 space-y-5">
         <header className="text-center border-b-2 border-slate-900 pb-3">
           <h1 className="font-display text-lg font-bold tracking-wide uppercase">
-            NOTULEN &amp; LAPORAN KEGIATAN
+            LAPORAN KEGIATAN
           </h1>
           {sekolah !== "-" && (
             <p className="text-xs font-semibold uppercase text-slate-700 mt-0.5">
@@ -141,17 +141,29 @@ export default async function AgendaDetailPrintPage({
           </div>
           {ag.nomor_undangan && (
             <div className="print-identity-row">
-              <span className="font-semibold">Nomor Undangan</span>
+              <span className="font-semibold">Nomor Surat</span>
               <span>:</span>
               <span>{ag.nomor_undangan}</span>
+            </div>
+          )}
+          {ag.tanggal_surat && (
+            <div className="print-identity-row">
+              <span className="font-semibold">Tanggal Surat</span>
+              <span>:</span>
+              <span>{formatTanggal(ag.tanggal_surat, "d MMMM yyyy")}</span>
             </div>
           )}
           <div className="print-identity-row">
             <span className="font-semibold">Penanggung Jawab</span>
             <span>:</span>
             <span>
-              {nama} ({jabatan} • NIP {nip})
+              {nama} ({jabatan})
             </span>
+          </div>
+          <div className="print-identity-row">
+            <span className="font-semibold">NIP</span>
+            <span>:</span>
+            <span>{nip}</span>
           </div>
         </section>
 
@@ -224,7 +236,18 @@ export default async function AgendaDetailPrintPage({
                 {followUps.map((item, idx) => (
                   <tr key={item.id}>
                     <td className="text-center">{idx + 1}</td>
-                    <td>{item.deskripsi}</td>
+                    <td className="space-y-1.5">
+                      {item.deskripsi?.trim() ? <p>{item.deskripsi}</p> : null}
+                      {item.foto_url && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={item.foto_url}
+                          alt="Foto tindak lanjut"
+                          className="max-h-28 rounded border border-slate-300 object-cover"
+                        />
+                      )}
+                      {!item.deskripsi?.trim() && !item.foto_url && <span>-</span>}
+                    </td>
                     <td>{item.disposisi_ke?.trim() || "-"}</td>
                     <td>{item.deadline ? formatTanggal(item.deadline, "d MMM yyyy") : "-"}</td>
                     <td className="text-center">

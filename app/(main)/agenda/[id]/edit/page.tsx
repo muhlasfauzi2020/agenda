@@ -36,6 +36,7 @@ export default function EditAgendaPage() {
     catatan_lain: "",
     ada_undangan: false,
     nomor_undangan: "",
+    tanggal_surat: "",
   });
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function EditAgendaPage() {
             catatan_lain: data.catatan_lain ?? "",
             ada_undangan: Boolean(data.ada_undangan || data.nomor_undangan || data.file_undangan),
             nomor_undangan: data.nomor_undangan ?? "",
+            tanggal_surat: data.tanggal_surat ?? "",
           });
         }
         setLoading(false);
@@ -113,6 +115,7 @@ export default function EditAgendaPage() {
         catatan_lain: form.catatan_lain.trim() || null,
         ada_undangan: form.ada_undangan,
         nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
+        tanggal_surat: form.ada_undangan ? form.tanggal_surat || null : null,
       })
       .eq("id", id);
     setSaving(false);
@@ -169,7 +172,7 @@ export default function EditAgendaPage() {
 
         <div className="card space-y-4">
           <div>
-            <label className="label">Judul Kegiatan</label>
+            <label className="label">Nama Kegiatan</label>
             <input
               type="text"
               className="input"
@@ -261,7 +264,14 @@ export default function EditAgendaPage() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setForm((f) => ({ ...f, ada_undangan: false, nomor_undangan: "" }))}
+                onClick={() =>
+                  setForm((f) => ({
+                    ...f,
+                    ada_undangan: false,
+                    nomor_undangan: "",
+                    tanggal_surat: "",
+                  }))
+                }
                 className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
                   !form.ada_undangan
                     ? "bg-primary-500 text-white border-primary-500"
@@ -284,15 +294,26 @@ export default function EditAgendaPage() {
             </div>
           </div>
           {form.ada_undangan && (
-            <div>
-              <label className="label">Nomor Surat / Nomor Undangan</label>
-              <input
-                type="text"
-                className="input"
-                placeholder="Contoh: 421.3/125/SMAN1/2026"
-                value={form.nomor_undangan}
-                onChange={(e) => set("nomor_undangan", e.target.value)}
-              />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="label">Nomor Surat</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="Contoh: 421.3/125/SMAN1/2026"
+                  value={form.nomor_undangan}
+                  onChange={(e) => set("nomor_undangan", e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Tanggal Surat</label>
+                <input
+                  type="date"
+                  className="input"
+                  value={form.tanggal_surat}
+                  onChange={(e) => set("tanggal_surat", e.target.value)}
+                />
+              </div>
             </div>
           )}
         </div>

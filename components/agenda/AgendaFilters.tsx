@@ -89,7 +89,7 @@ export default function AgendaFilters() {
               else params.set("q", q.trim());
               navigateWithParams(params);
             }}
-            placeholder="Cari judul, lokasi, atau deskripsi..."
+            placeholder="Cari nama kegiatan, lokasi, atau deskripsi..."
             className="input pl-9"
           />
         </form>

@@ -209,7 +209,7 @@ export default async function AgendaPage({
                   <table className="min-w-full text-sm">
                     <thead className="bg-surface-50 border-b border-surface-100">
                       <tr>
-                        <th className="text-left px-4 py-3 font-semibold text-slate-600">Judul</th>
+                        <th className="text-left px-4 py-3 font-semibold text-slate-600">Nama Kegiatan</th>
                         <th className="text-left px-4 py-3 font-semibold text-slate-600">Tanggal</th>
                         <th className="text-left px-4 py-3 font-semibold text-slate-600">Waktu</th>
                         <th className="text-left px-4 py-3 font-semibold text-slate-600">Lokasi</th>

@@ -80,7 +80,7 @@ export default async function AgendaDetailPage({
             className="btn-ghost text-slate-600 text-xs font-semibold px-2.5 py-1.5 inline-flex items-center gap-1"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Cetak Notulen</span>
+            <span className="hidden sm:inline">Cetak Laporan</span>
           </Link>
           <Link
             href={`/agenda/${id}/edit`}
@@ -144,7 +144,7 @@ export default async function AgendaDetailPage({
                 </div>
               )}
 
-              {(ag.ada_undangan || ag.nomor_undangan || ag.file_undangan) && (
+              {(ag.ada_undangan || ag.nomor_undangan || ag.tanggal_surat || ag.file_undangan) && (
                 <div className="pt-3 border-t border-surface-100 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -152,6 +152,14 @@ export default async function AgendaDetailPage({
                       {ag.nomor_undangan && (
                         <p className="text-xs text-slate-700 mt-0.5">
                           Nomor Surat: <span className="font-semibold">{ag.nomor_undangan}</span>
+                        </p>
+                      )}
+                      {ag.tanggal_surat && (
+                        <p className="text-xs text-slate-700 mt-0.5">
+                          Tanggal Surat:{" "}
+                          <span className="font-semibold">
+                            {formatTanggal(ag.tanggal_surat, "d MMMM yyyy")}
+                          </span>
                         </p>
                       )}
                     </div>
@@ -211,7 +219,7 @@ export default async function AgendaDetailPage({
             </div>
 
             <div className="card animate-slide-up animate-stagger-4">
-              <p className="section-title">Implementasi Kegiatan</p>
+              <p className="section-title">Tindak Lanjut Kegiatan</p>
               <TindakLanjutSection
                 agendaId={ag.id}
                 items={(tindakLanjut ?? []) as TindakLanjut[]}
