@@ -210,8 +210,8 @@ export default function CinematicAgendaIntro({
           border-radius: inherit;
           overflow: hidden;
           transform-origin: left center;
-          border: 1px solid rgba(129, 226, 175, 0.36);
-          background: linear-gradient(162deg, #0d2b1b 0%, #1c5639 58%, #2e9668 100%);
+          border: 1px solid rgba(94, 234, 212, 0.38);
+          background: linear-gradient(162deg, #082f34 0%, #0f5c63 58%, #0d9488 100%);
           box-shadow:
             0 42px 76px -35px rgba(0, 0, 0, 0.85),
             inset 0 0 0 1px rgba(255, 255, 255, 0.08),
@@ -234,7 +234,7 @@ export default function CinematicAgendaIntro({
           top: 0;
           width: 11%;
           height: 100%;
-          background: linear-gradient(180deg, rgba(6, 16, 10, 0.95) 0%, rgba(21, 57, 39, 0.88) 100%);
+          background: linear-gradient(180deg, rgba(4, 20, 22, 0.95) 0%, rgba(13, 66, 68, 0.88) 100%);
           box-shadow: 1px 0 0 rgba(255, 255, 255, 0.12);
         }
 

@@ -15,16 +15,16 @@ const config: Config = {
       },
       colors: {
         primary: {
-          50: "#eefaf3",
-          100: "#d8f3e2",
-          200: "#b6e8cb",
-          300: "#8bd8ad",
-          400: "#57be87",
-          500: "#2e9668",
-          600: "#227d57",
-          700: "#1d6347",
-          800: "#1a4f3a",
-          900: "#173f2f",
+          50: "#f0fdfa",
+          100: "#ccfbf1",
+          200: "#99f6e4",
+          300: "#5eead4",
+          400: "#2dd4bf",
+          500: "#0d9488",
+          600: "#0f766e",
+          700: "#115e59",
+          800: "#134e4a",
+          900: "#0f3d3a",
         },
         accent: {
           50: "#fff7ed",
@@ -47,7 +47,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 10px 24px -18px rgba(15, 23, 42, 0.3)",
-        float: "0 16px 30px -20px rgba(46, 150, 104, 0.75)",
+        float: "0 16px 30px -20px rgba(13, 148, 136, 0.72)",
       },
       keyframes: {
         slideUp: {
