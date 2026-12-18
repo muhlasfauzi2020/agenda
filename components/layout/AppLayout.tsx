@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -29,6 +29,7 @@ const SIDEBAR_STORAGE_KEY = "agendaku_sidebar_collapsed";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [collapsed, setCollapsed] = useState(false);
@@ -43,7 +44,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     } catch {
       // Abaikan jika localStorage tidak tersedia
     }
-  }, []);
+
+    for (const item of NAV_ITEMS) {
+      if (item.href !== pathname) {
+        router.prefetch(item.href);
+      }
+    }
+  }, [pathname, router]);
 
   function toggleSidebar() {
     setCollapsed((prev) => {

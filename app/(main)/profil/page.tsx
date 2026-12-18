@@ -12,7 +12,7 @@ export default async function ProfilPage() {
 
   const { data: profile } = await supabase
     .from("users")
-    .select("*")
+    .select("id, name, role, jabatan, nip, nama_sekolah")
     .eq("id", user.id)
     .single();
 

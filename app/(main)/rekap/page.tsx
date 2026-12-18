@@ -64,7 +64,7 @@ export default async function RekapPage({
 
   const { data: agendaList } = await supabase
     .from('agenda')
-    .select('*')
+    .select('id, judul, kategori, tanggal_mulai, status')
     .eq('user_id', user.id)
     .gte('tanggal_mulai', formatISO(start))
     .lte('tanggal_mulai', formatISO(end))
