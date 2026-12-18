@@ -41,12 +41,12 @@ export default async function DashboardPage() {
   const sekarangIso = now.toISOString();
   const tigaHariIso = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
 
+  const rangeStart = awalMinggu < awalBulan ? awalMinggu : awalBulan;
+  const rangeEnd = akhirMinggu > akhirBulan ? akhirMinggu : akhirBulan;
+
   const [
     profileResult,
-    agendaHariIniResult,
-    totalMingguResult,
-    totalBulanResult,
-    selesaiBulanResult,
+    agendaRangeResult,
     tlBelumSelesaiResult,
     tlDekatResult,
   ] = await Promise.all([
@@ -59,28 +59,9 @@ export default async function DashboardPage() {
       .from("agenda")
       .select("id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, status")
       .eq("user_id", user.id)
-      .gte("tanggal_mulai", awalHari)
-      .lte("tanggal_mulai", akhirHari)
+      .gte("tanggal_mulai", rangeStart)
+      .lte("tanggal_mulai", rangeEnd)
       .order("tanggal_mulai"),
-    supabase
-      .from("agenda")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("tanggal_mulai", awalMinggu)
-      .lte("tanggal_mulai", akhirMinggu),
-    supabase
-      .from("agenda")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("tanggal_mulai", awalBulan)
-      .lte("tanggal_mulai", akhirBulan),
-    supabase
-      .from("agenda")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("status", "completed")
-      .gte("tanggal_mulai", awalBulan)
-      .lte("tanggal_mulai", akhirBulan),
     supabase
       .from("tindak_lanjut")
       .select("id, deskripsi, deadline, agenda(judul)")
@@ -96,10 +77,19 @@ export default async function DashboardPage() {
   ]);
 
   const profile = profileResult.data;
-  const agendaHariIni = (agendaHariIniResult.data ?? []) as Agenda[];
-  const totalMinggu = totalMingguResult.count ?? 0;
-  const totalBulan = totalBulanResult.count ?? 0;
-  const selesaiBulan = selesaiBulanResult.count ?? 0;
+  const allRangeAgendas = (agendaRangeResult.data ?? []) as Agenda[];
+  const agendaHariIni = allRangeAgendas.filter(
+    (item) => item.tanggal_mulai >= awalHari && item.tanggal_mulai <= akhirHari
+  );
+  const agendaMingguIni = allRangeAgendas.filter(
+    (item) => item.tanggal_mulai >= awalMinggu && item.tanggal_mulai <= akhirMinggu
+  );
+  const agendaBulanIni = allRangeAgendas.filter(
+    (item) => item.tanggal_mulai >= awalBulan && item.tanggal_mulai <= akhirBulan
+  );
+  const totalMinggu = agendaMingguIni.length;
+  const totalBulan = agendaBulanIni.length;
+  const selesaiBulan = agendaBulanIni.filter((item) => item.status === "completed").length;
   const tlBelumSelesai = tlBelumSelesaiResult.data ?? [];
   const tlDekatCount = tlDekatResult.count ?? 0;
   const plannedToday = agendaHariIni.filter((item) => item.status === "planned");
@@ -145,34 +135,30 @@ export default async function DashboardPage() {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
-          <div className="space-y-4">
-            <div className="animate-slide-up animate-stagger-2">
-              <div className="flex items-center justify-between mb-3">
-                <p className="section-title mb-0">Agenda Hari Ini</p>
-                <Link
-                  href="/agenda"
-                  className="text-xs text-primary-600 font-semibold flex items-center gap-0.5"
-                >
-                  Lihat semua <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+          <div className="space-y-5">
+            <AgendaSection
+              title="Agenda Hari Ini"
+              emptyTitle="Tidak ada agenda hari ini"
+              emptySubtitle="Nikmati hari Anda."
+              items={agendaHariIni}
+              showDate={false}
+            />
 
-              {!agendaHariIni || agendaHariIni.length === 0 ? (
-                <div className="card text-center py-10 md:py-12">
-                  <CalendarDays className="w-10 h-10 text-surface-300 mx-auto mb-2" />
-                  <p className="text-sm text-slate-500 font-medium">
-                    Tidak ada agenda hari ini
-                  </p>
-                  <p className="text-xs text-slate-400 mt-0.5">Nikmati hari Anda.</p>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {(agendaHariIni as Agenda[]).map((item, i) => (
-                    <AgendaCard key={item.id} agenda={item} delay={i} />
-                  ))}
-                </div>
-              )}
-            </div>
+            <AgendaSection
+              title="Agenda Minggu Ini"
+              emptyTitle="Belum ada agenda minggu ini"
+              emptySubtitle="Tambahkan jadwal baru dari tombol +."
+              items={agendaMingguIni.slice(0, 6)}
+              showDate
+            />
+
+            <AgendaSection
+              title="Agenda Bulan Ini"
+              emptyTitle="Belum ada agenda bulan ini"
+              emptySubtitle="Tambahkan jadwal baru dari tombol +."
+              items={agendaBulanIni.slice(0, 8)}
+              showDate
+            />
           </div>
 
           <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
@@ -282,14 +268,53 @@ function MiniRow({
   );
 }
 
-function AgendaCard({ agenda, delay }: { agenda: Agenda; delay: number }) {
+function AgendaSection({
+  title,
+  emptyTitle,
+  emptySubtitle,
+  items,
+  showDate,
+}: {
+  title: string;
+  emptyTitle: string;
+  emptySubtitle: string;
+  items: Agenda[];
+  showDate: boolean;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-2.5">
+        <p className="section-title mb-0">{title}</p>
+        <Link
+          href="/agenda"
+          className="text-xs text-primary-600 font-semibold flex items-center gap-0.5"
+        >
+          Lihat semua <ChevronRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="card text-center py-6">
+          <CalendarDays className="w-8 h-8 text-surface-300 mx-auto mb-1.5" />
+          <p className="text-sm text-slate-500 font-medium">{emptyTitle}</p>
+          <p className="text-xs text-slate-400 mt-0.5">{emptySubtitle}</p>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {items.map((item) => (
+            <AgendaCard key={item.id} agenda={item} showDate={showDate} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AgendaCard({ agenda, showDate }: { agenda: Agenda; showDate?: boolean }) {
   return (
     <Link
       href={`/agenda/${agenda.id}`}
-      className={`card flex gap-3 items-start active:scale-[0.98] transition-transform animate-slide-up animate-stagger-${Math.min(
-        delay + 1,
-        5
-      )}`}
+      className="card flex gap-3 items-start active:scale-[0.98] transition-transform"
     >
       <div
         className={`w-1 self-stretch rounded-full flex-shrink-0 ${
@@ -304,6 +329,12 @@ function AgendaCard({ agenda, delay }: { agenda: Agenda; delay: number }) {
           )}
         </div>
         <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+          {showDate && (
+            <span className="flex items-center gap-1 text-xs text-slate-500">
+              <CalendarDays className="w-3 h-3" />
+              {formatTanggal(agenda.tanggal_mulai, "EEE, d MMM")}
+            </span>
+          )}
           <span className="flex items-center gap-1 text-xs text-slate-500">
             <Clock className="w-3 h-3" />
             {formatWaktu(agenda.tanggal_mulai)}
