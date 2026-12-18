@@ -73,8 +73,9 @@ export default function LoginPageClient() {
   }
 
   return (
-    <main className="min-h-[100svh] flex items-start justify-center px-4 pt-10 pb-8 sm:items-center sm:px-6 sm:py-8 lg:px-8">
-      <section className="w-full max-w-md sm:max-w-lg card p-5 md:p-7">
+    <div className="min-h-[100svh] flex flex-col">
+      <main className="flex-1 flex items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
+        <section className="w-full max-w-md sm:max-w-lg card p-5 md:p-7">
         <div className="text-center mb-6">
           <div className="mx-auto mb-3 w-fit">
             <Image
@@ -139,7 +140,16 @@ export default function LoginPageClient() {
             </Link>
           </div>
         </form>
-      </section>
-    </main>
+        </section>
+      </main>
+
+      <footer className="border-t border-surface-100 bg-white/85">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-center text-center text-[11px] sm:text-xs text-slate-500">
+          <span className="font-medium text-slate-600">
+            © 2026 Mufazpedia. Seluruh hak cipta dilindungi.
+          </span>
+        </div>
+      </footer>
+    </div>
   );
 }
