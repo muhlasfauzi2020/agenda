@@ -18,11 +18,11 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/agenda", icon: CalendarDays, label: "Agenda" },
-  { href: "/agenda/tambah", icon: PlusCircle, label: "Tambah", isAction: true },
-  { href: "/rekap", icon: BarChart2, label: "Rekap" },
-  { href: "/profil", icon: UserCircle, label: "Profil" },
+  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", mobileLabel: "Dashboard" },
+  { href: "/agenda", icon: CalendarDays, label: "Input Kegiatan", mobileLabel: "Kegiatan" },
+  { href: "/agenda/tambah", icon: PlusCircle, label: "Tambah", mobileLabel: "Tambah", isAction: true },
+  { href: "/rekap", icon: BarChart2, label: "Rekap Kegiatan", mobileLabel: "Rekap" },
+  { href: "/profil", icon: UserCircle, label: "Profil", mobileLabel: "Profil" },
 ];
 
 const SIDEBAR_STORAGE_KEY = "agendaku_sidebar_collapsed";
@@ -197,7 +197,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-surface-100 shadow-[0_-4px_16px_-4px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="max-w-lg mx-auto flex items-center justify-around h-[4.25rem] sm:h-[4.5rem] px-1">
-          {NAV_ITEMS.map(({ href, icon: Icon, label, isAction }) => {
+          {NAV_ITEMS.map(({ href, icon: Icon, label, mobileLabel, isAction }) => {
             const isActive = isAction
               ? false
               : href === "/dashboard"
@@ -233,7 +233,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
                 </div>
                 <span className={cn("text-[10px] font-semibold truncate", isActive ? "text-primary-600" : "text-slate-400")}>
-                  {label}
+                  {mobileLabel ?? label}
                 </span>
               </Link>
             );

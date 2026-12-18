@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock3,
   ChevronRight,
+  Printer,
 } from "lucide-react";
 import {
   cn,
@@ -23,6 +24,8 @@ type Filter = "hari" | "minggu" | "bulan" | "tahun";
 
 interface RekapClientProps {
   filter: Filter;
+  selectedMonth: string;
+  selectedMonthLabel: string;
   total: number;
   selesai: number;
   belum: number;
@@ -44,6 +47,8 @@ const FILTERS: Array<{ label: string; value: Filter }> = [
 
 export default function RekapClient({
   filter,
+  selectedMonth,
+  selectedMonthLabel,
   total,
   selesai,
   belum,
@@ -56,30 +61,71 @@ export default function RekapClient({
   function updateFilter(nextFilter: Filter) {
     const params = new URLSearchParams(sp.toString());
     params.set("filter", nextFilter);
+    if (nextFilter !== "bulan") {
+      params.delete("bulan");
+    }
+    router.push(`/rekap?${params.toString()}`);
+  }
+
+  function updateMonth(nextMonth: string) {
+    const params = new URLSearchParams(sp.toString());
+    params.set("filter", "bulan");
+    if (nextMonth) params.set("bulan", nextMonth);
+    else params.delete("bulan");
     router.push(`/rekap?${params.toString()}`);
   }
 
   const persenSelesai = total > 0 ? Math.round((selesai / total) * 100) : 0;
+  const printHref =
+    filter === "bulan"
+      ? `/agenda/print?bulan=${encodeURIComponent(selectedMonth)}&autoprint=1`
+      : "/agenda/print?autoprint=1";
 
   return (
     <div className="px-4 md:px-6 pt-4 md:pt-5 space-y-4">
-      <div className="card animate-slide-up">
-        <p className="section-title">Rentang Waktu</p>
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide md:flex-wrap md:overflow-visible md:pb-0">
-          {FILTERS.map((item) => (
-            <button
-              key={item.value}
-              onClick={() => updateFilter(item.value)}
-              className={cn(
-                "flex-shrink-0 whitespace-nowrap text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors",
-                filter === item.value
-                  ? "bg-primary-500 text-white border-primary-500"
-                  : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
+      <div className="card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="section-title mb-0">Rentang Waktu</p>
+          <Link
+            href={printHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary text-xs py-1.5 px-3"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            {filter === "bulan" ? `Cetak Bulan ${selectedMonthLabel}` : "Cetak Rekap"}
+          </Link>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide md:flex-wrap md:overflow-visible md:pb-0">
+            {FILTERS.map((item) => (
+              <button
+                key={item.value}
+                onClick={() => updateFilter(item.value)}
+                className={cn(
+                  "flex-shrink-0 whitespace-nowrap text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors",
+                  filter === item.value
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {filter === "bulan" && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500 shrink-0">Bulan:</span>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => updateMonth(e.target.value)}
+                className="input py-1.5 text-xs w-auto"
+              />
+            </div>
+          )}
         </div>
       </div>
 

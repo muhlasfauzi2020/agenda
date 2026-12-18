@@ -12,6 +12,9 @@ import PrintActions from "@/components/agenda/PrintActions";
 import AutoPrintTrigger from "@/components/agenda/AutoPrintTrigger";
 import PrintSignatureBlock from "@/components/agenda/PrintSignatureBlock";
 
+import { startOfMonth, endOfMonth, format, formatISO } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+
 export const dynamic = "force-dynamic";
 
 type SortAgenda = "tanggal_desc" | "tanggal_asc" | "status";
@@ -20,6 +23,7 @@ type SearchParams = {
   status?: string;
   q?: string;
   sort?: SortAgenda;
+  bulan?: string;
   autoprint?: string;
 };
 
@@ -40,10 +44,22 @@ export default async function AgendaPrintPage({
   if (!user) redirect("/auth/login");
 
   const params = await searchParams;
-  const { kategori, status, q, autoprint } = params;
+  const { kategori, status, q, bulan, autoprint } = params;
   const sort: SortAgenda = params.sort ?? "tanggal_desc";
 
+  let bulanLabel: string | null = null;
   let query = supabase.from("agenda").select("*").eq("user_id", user.id);
+
+  if (bulan && /^\d{4}-\d{2}$/.test(bulan)) {
+    const [year, month] = bulan.split("-").map(Number);
+    if (month >= 1 && month <= 12) {
+      const monthDate = new Date(year, month - 1, 1);
+      bulanLabel = format(monthDate, "MMMM yyyy", { locale: idLocale });
+      query = query
+        .gte("tanggal_mulai", formatISO(startOfMonth(monthDate)))
+        .lte("tanggal_mulai", formatISO(endOfMonth(monthDate)));
+    }
+  }
 
   if (kategori && kategori !== "semua") query = query.eq("kategori", kategori);
   if (status && status !== "semua") query = query.eq("status", status);
@@ -115,6 +131,13 @@ export default async function AgendaPrintPage({
               <span>:</span>
               <span>{namaSekolah}</span>
             </div>
+            {bulanLabel && (
+              <div className="print-identity-row">
+                <span>Bulan</span>
+                <span>:</span>
+                <span className="capitalize font-semibold">{bulanLabel}</span>
+              </div>
+            )}
           </div>
 
           <div className="overflow-x-auto">
