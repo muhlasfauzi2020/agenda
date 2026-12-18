@@ -1,7 +1,7 @@
 {
   "name": "AGENDAKU - Agenda Kepala Sekolah",
   "short_name": "AGENDAKU",
-  "description": "Aplikasi Digital Efektif Untuk Data Kegiatanku",
+  "description": "Aplikasi Agenda Kegiatan Digital",
   "start_url": "/auth/login",
   "display": "standalone",
   "background_color": "#f0fdfa",

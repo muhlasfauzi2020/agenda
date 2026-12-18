@@ -186,7 +186,7 @@ export const metadata: Metadata = {
     default: "AGENDAKU",
     template: "%s | AGENDAKU",
   },
-  description: "Aplikasi Digital Efektif Untuk Data Kegiatanku",
+  description: "Aplikasi Agenda Kegiatan Digital",
   manifest: "/manifest.json",
   icons: {
     icon: [
