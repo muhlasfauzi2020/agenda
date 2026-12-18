@@ -64,8 +64,8 @@ export default function LoginPageClient() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center px-4 py-6 sm:px-6 lg:px-8">
-      <section className="w-full max-w-[min(92vw,34rem)] card p-5 md:p-7">
+    <main className="min-h-[100svh] flex items-start justify-center px-4 pt-10 pb-8 sm:items-center sm:px-6 sm:py-8 lg:px-8">
+      <section className="w-full max-w-md sm:max-w-lg card p-5 md:p-7">
         <div className="text-center mb-6">
           <div className="mx-auto mb-3 w-fit">
             <Image
