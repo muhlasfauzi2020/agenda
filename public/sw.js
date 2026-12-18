@@ -1,5 +1,5 @@
-// AGENDAKU Service Worker v8
-const STATIC_CACHE = 'agendaku-static-v8';
+// AGENDAKU Service Worker v9
+const STATIC_CACHE = 'agendaku-static-v9';
 
 const PRECACHE_URLS = [
   '/manifest.json',
@@ -47,7 +47,6 @@ self.addEventListener('fetch', (event) => {
 
   if (request.method !== 'GET') return;
   if (url.hostname.includes('supabase.co')) return;
-  if (url.hostname.includes('cloudinary.com')) return;
 
   // Never cache Next build chunks manually to avoid module mismatch after updates.
   if (url.pathname.startsWith('/_next/')) return;
@@ -85,10 +84,4 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(fetch(request).catch(() => caches.match(request)));
-});
-
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-agenda') {
-    console.log('[SW] Background sync: sync-agenda');
-  }
 });
