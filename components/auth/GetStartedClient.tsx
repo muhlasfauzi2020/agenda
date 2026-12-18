@@ -268,11 +268,10 @@ export default function GetStartedClient() {
           </div>
 
           <footer className="border-t border-surface-100 bg-white/85">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-center text-center text-[11px] sm:text-xs text-slate-500">
               <span className="font-medium text-slate-600">
-                AGENDAKU — Manajemen Kegiatan Kepala Sekolah
+                © 2026 Mufazpedia. Seluruh hak cipta dilindungi.
               </span>
-              <span>Siap digunakan di Laptop &amp; Mobile</span>
             </div>
           </footer>
         </section>

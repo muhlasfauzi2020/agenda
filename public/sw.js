@@ -1,5 +1,5 @@
-// AGENDAKU Service Worker v10
-const STATIC_CACHE = 'agendaku-static-v10';
+// AGENDAKU Service Worker v11
+const STATIC_CACHE = 'agendaku-static-v11';
 
 const PRECACHE_URLS = [
   '/manifest.json',
