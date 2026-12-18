@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Loader2, LogIn, IdCard, KeyRound } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Loader2, LogIn, IdCard, KeyRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const SKIP_INTRO_KEY = "agendaku_skip_intro";
@@ -194,6 +195,16 @@ export default function LoginPageClient() {
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
               {loading ? "Memproses..." : "Masuk"}
             </button>
+
+            <div className="pt-1 text-center">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-primary-600 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Kembali ke Halaman Awal
+              </Link>
+            </div>
           </form>
         </section>
       </main>

@@ -1,6 +1,9 @@
 ﻿import { redirect } from "next/navigation";
+import GetStartedClient from "@/components/auth/GetStartedClient";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUser } from "@/lib/supabase/auth";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -10,5 +13,5 @@ export default async function HomePage() {
     redirect("/dashboard");
   }
 
-  redirect("/auth/login");
+  return <GetStartedClient />;
 }

@@ -56,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       if (error) throw error;
 
       window.sessionStorage.setItem("agendaku_skip_intro", "1");
-      window.location.replace("/auth/login");
+      window.location.replace("/");
     } catch (error) {
       console.error("[logout] signOut failed:", error);
       setLogoutError("Gagal keluar. Coba lagi.");

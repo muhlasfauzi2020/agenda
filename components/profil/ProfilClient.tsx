@@ -156,11 +156,9 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     try {
       await supabase.auth.signOut();
       window.sessionStorage.setItem("agendaku_skip_intro", "1");
-      router.push("/auth/login");
-      router.refresh();
+      window.location.replace("/");
     } catch {
-      router.push("/auth/login");
-      router.refresh();
+      window.location.replace("/");
     } finally {
       setLoggingOut(false);
       setIsClosingApp(false);
