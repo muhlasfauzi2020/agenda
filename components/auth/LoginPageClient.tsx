@@ -19,7 +19,7 @@ export default function LoginPageClient() {
     const cleanIdentifier = identifier.trim();
 
     if (!cleanIdentifier || !password.trim()) {
-      setError("NIP / Email dan password wajib diisi.");
+      setError("NIP dan password wajib diisi.");
       return;
     }
 
@@ -48,7 +48,7 @@ export default function LoginPageClient() {
       if (signInError) {
         setError(
           signInError.message.toLowerCase().includes("invalid login credentials")
-            ? "NIP / Email atau password salah."
+            ? "NIP atau password salah."
             : signInError.message
         );
         return;
@@ -87,13 +87,13 @@ export default function LoginPageClient() {
           {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl p-3">{error}</p>}
 
           <div>
-            <label className="label">NIP / Email</label>
+            <label className="label">NIP</label>
             <div className="relative">
               <IdCard className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 className="input pl-9"
-                placeholder="Masukkan NIP atau Email"
+                placeholder="Masukkan NIP"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 autoComplete="username"

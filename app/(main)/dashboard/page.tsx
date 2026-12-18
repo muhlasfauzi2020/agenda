@@ -110,11 +110,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen pb-6">
-      <div className="bg-gradient-to-br from-primary-600 to-primary-500 px-5 pt-12 pb-24 relative overflow-hidden md:rounded-[2rem] md:px-7 md:pt-14 md:pb-28">
-        <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -translate-y-16 translate-x-16" />
-        <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-8 -translate-x-8" />
-        <p className="text-primary-100 text-sm font-medium">{greeting},</p>
-        <h1 className="text-white font-display text-2xl font-bold mt-0.5 leading-tight">
+      <div className="bg-gradient-to-br from-primary-600 to-primary-500 px-5 pt-5 pb-12 relative overflow-hidden md:rounded-2xl md:px-7 md:pt-6 md:pb-14">
+        <div className="absolute top-0 right-0 w-36 h-36 bg-white/5 rounded-full -translate-y-12 translate-x-12" />
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-8 -translate-x-8" />
+        <p className="text-primary-100 text-xs sm:text-sm font-medium">{greeting},</p>
+        <h1 className="text-white font-display text-xl sm:text-2xl font-bold mt-0.5 leading-tight">
           {name}
         </h1>
         <p className="text-primary-100 text-xs mt-1">
@@ -122,7 +122,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="px-4 md:px-6 -mt-14 md:-mt-16 space-y-4">
+      <div className="px-4 md:px-6 -mt-6 md:-mt-7 space-y-4">
         <div className="grid grid-cols-3 gap-3 md:gap-4 animate-slide-up">
           <StatCard
             label="Hari ini"
