@@ -9,7 +9,6 @@ import {
   Mail,
   Save,
   Loader2,
-  BookOpen,
   Shield,
   BriefcaseBusiness,
   IdCard,
@@ -268,21 +267,6 @@ export default function ProfilClient({ userId, profile, email }: Props) {
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saved ? "Tersimpan" : "Simpan perubahan"}
           </button>
-        </div>
-
-        <div className="card animate-slide-up animate-stagger-2">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <p className="font-display font-bold text-slate-800 text-sm">AGENDAKU</p>
-              <p className="text-xs text-slate-400">Versi 1.0.0</p>
-            </div>
-          </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Aplikasi Agenda Kegiatan Digital. Dirancang khusus untuk mendukung produktivitas Kepala Sekolah.
-          </p>
         </div>
       </div>
   );
