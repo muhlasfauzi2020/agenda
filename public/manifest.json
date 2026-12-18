@@ -2,7 +2,7 @@
   "name": "AGENDAKU - Agenda Kepala Sekolah",
   "short_name": "AGENDAKU",
   "description": "Aplikasi Agenda Kegiatan Digital",
-  "start_url": "/auth/login",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#f0fdfa",
   "theme_color": "#0d9488",
