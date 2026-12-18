@@ -40,6 +40,9 @@ export default function TambahAgendaPage() {
     tanggal_selesai: "",
     lokasi: "",
     deskripsi: "",
+    catatan_lain: "",
+    ada_undangan: false,
+    nomor_undangan: "",
   });
 
   function set(key: string, value: string) {
@@ -152,7 +155,7 @@ export default function TambahAgendaPage() {
 
     let fileUrl: string | null = null;
 
-    if (file) {
+    if (form.ada_undangan && file) {
       const uploadFile = file;
       const ext = uploadFile.name.split(".").pop()?.toLowerCase() || "bin";
       const safeExt = ext.replace(/[^a-z0-9]/g, "") || "bin";
@@ -184,7 +187,10 @@ export default function TambahAgendaPage() {
       tanggal_selesai: slot.tanggal_selesai,
       lokasi: form.lokasi.trim() || null,
       deskripsi: form.deskripsi.trim() || null,
-      file_undangan: fileUrl,
+      catatan_lain: form.catatan_lain.trim() || null,
+      ada_undangan: form.ada_undangan,
+      nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
+      file_undangan: form.ada_undangan ? fileUrl : null,
       status: "planned",
     }));
 
@@ -323,55 +329,117 @@ export default function TambahAgendaPage() {
               rows={3}
             />
           </div>
+
+          <div>
+            <label className="label">Catatan Lain (Pakaian / Perlengkapan / Lainnya)</label>
+            <textarea
+              className="input min-h-[70px] resize-none"
+              placeholder="Contoh: Pakaian batik/korpri, membawa berkas rapat, dll."
+              value={form.catatan_lain}
+              onChange={(e) => set("catatan_lain", e.target.value)}
+              rows={2}
+            />
+          </div>
         </div>
 
-        <div className="card">
-          <p className="section-title">File Undangan</p>
-          <input
-            ref={fileRef}
-            type="file"
-            className="hidden"
-            accept=".pdf,.jpg,.jpeg,.png,.webp"
-            onChange={handlePickFile}
-          />
-
-          {processingFile && (
-            <p className="mb-3 inline-flex items-center gap-2 rounded-xl bg-primary-50 px-3 py-2 text-xs text-primary-700">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Mengompres file...
-            </p>
-          )}
-
-          {file ? (
-            <div className="flex items-center gap-2 bg-primary-50 rounded-xl p-3 border border-primary-100">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-primary-700 truncate">{file.name}</p>
-                <p className="text-xs text-primary-500">{formatBytes(file.size)}</p>
-                {fileNote && <p className="text-[11px] text-primary-600 mt-0.5">{fileNote}</p>}
-              </div>
+        <div className="card space-y-3">
+          <p className="section-title mb-1">Undangan</p>
+          <div>
+            <label className="label">Apakah ada undangan?</label>
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
+                  setForm((f) => ({ ...f, ada_undangan: false, nomor_undangan: "" }));
                   setFile(null);
                   setFileNote("");
                   if (fileRef.current) fileRef.current.value = "";
                 }}
-                className="text-primary-400 hover:text-primary-600"
+                className={`rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold transition-colors ${
+                  !form.ada_undangan
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                }`}
               >
-                <X className="w-4 h-4" />
+                Tidak Ada Undangan
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, ada_undangan: true }))}
+                className={`rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold transition-colors ${
+                  form.ada_undangan
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                }`}
+              >
+                Ada Undangan
               </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={processingFile || loading}
-              className="w-full border-2 border-dashed border-surface-200 rounded-xl p-5 text-center hover:border-primary-300 hover:bg-primary-50/50 transition-all disabled:opacity-60"
-            >
-              <Upload className="w-5 h-5 text-slate-400 mx-auto mb-1.5" />
-              <p className="text-sm text-slate-500 font-medium">Klik / tap untuk upload</p>
-              <p className="text-xs text-slate-400 mt-0.5">PDF, JPG, PNG (foto otomatis dikompres)</p>
-            </button>
+          </div>
+
+          {form.ada_undangan && (
+            <div className="space-y-3 pt-1">
+              <div>
+                <label className="label">Nomor Surat / Nomor Undangan</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="Contoh: 421.3/125/SMAN1/2026"
+                  value={form.nomor_undangan}
+                  onChange={(e) => set("nomor_undangan", e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="label">File Undangan (opsional)</label>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  className="hidden"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp"
+                  onChange={handlePickFile}
+                />
+
+                {processingFile && (
+                  <p className="mb-3 inline-flex items-center gap-2 rounded-xl bg-primary-50 px-3 py-2 text-xs text-primary-700">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Mengompres file...
+                  </p>
+                )}
+
+                {file ? (
+                  <div className="flex items-center gap-2 bg-primary-50 rounded-xl p-3 border border-primary-100">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-primary-700 truncate">{file.name}</p>
+                      <p className="text-xs text-primary-500">{formatBytes(file.size)}</p>
+                      {fileNote && <p className="text-[11px] text-primary-600 mt-0.5">{fileNote}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFile(null);
+                        setFileNote("");
+                        if (fileRef.current) fileRef.current.value = "";
+                      }}
+                      className="text-primary-400 hover:text-primary-600"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={processingFile || loading}
+                    className="w-full border-2 border-dashed border-surface-200 rounded-xl p-5 text-center hover:border-primary-300 hover:bg-primary-50/50 transition-all disabled:opacity-60"
+                  >
+                    <Upload className="w-5 h-5 text-slate-400 mx-auto mb-1.5" />
+                    <p className="text-sm text-slate-500 font-medium">Klik / tap untuk upload</p>
+                    <p className="text-xs text-slate-400 mt-0.5">PDF, JPG, PNG (foto otomatis dikompres)</p>
+                  </button>
+                )}
+              </div>
+            </div>
           )}
         </div>
 

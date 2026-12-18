@@ -139,6 +139,13 @@ export default async function AgendaDetailPrintPage({
             <span>:</span>
             <span>{ag.lokasi || "-"}</span>
           </div>
+          {ag.nomor_undangan && (
+            <div className="print-identity-row">
+              <span className="font-semibold">Nomor Undangan</span>
+              <span>:</span>
+              <span>{ag.nomor_undangan}</span>
+            </div>
+          )}
           <div className="print-identity-row">
             <span className="font-semibold">Penanggung Jawab</span>
             <span>:</span>
@@ -155,6 +162,17 @@ export default async function AgendaDetailPrintPage({
             </h2>
             <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5">
               {ag.deskripsi}
+            </p>
+          </section>
+        )}
+
+        {ag.catatan_lain && (
+          <section className="space-y-1">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
+              Catatan Lain (Pakaian / Lainnya)
+            </h2>
+            <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
+              {ag.catatan_lain}
             </p>
           </section>
         )}

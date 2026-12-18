@@ -15,6 +15,9 @@ export interface Agenda {
   tanggal_selesai: string;
   lokasi: string | null;
   deskripsi: string | null;
+  catatan_lain?: string | null;
+  ada_undangan?: boolean;
+  nomor_undangan?: string | null;
   file_undangan: string | null;
   status: StatusAgenda;
   created_at?: string;

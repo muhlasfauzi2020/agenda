@@ -33,6 +33,9 @@ export default function EditAgendaPage() {
     tanggal_selesai: "",
     lokasi: "",
     deskripsi: "",
+    catatan_lain: "",
+    ada_undangan: false,
+    nomor_undangan: "",
   });
 
   useEffect(() => {
@@ -51,6 +54,9 @@ export default function EditAgendaPage() {
             tanggal_selesai: toWibLocalInput(data.tanggal_selesai),
             lokasi: data.lokasi ?? "",
             deskripsi: data.deskripsi ?? "",
+            catatan_lain: data.catatan_lain ?? "",
+            ada_undangan: Boolean(data.ada_undangan || data.nomor_undangan || data.file_undangan),
+            nomor_undangan: data.nomor_undangan ?? "",
           });
         }
         setLoading(false);
@@ -104,6 +110,9 @@ export default function EditAgendaPage() {
         tanggal_selesai: toIsoFromWibLocalInput(form.tanggal_selesai),
         lokasi: form.lokasi.trim() || null,
         deskripsi: form.deskripsi.trim() || null,
+        catatan_lain: form.catatan_lain.trim() || null,
+        ada_undangan: form.ada_undangan,
+        nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
       })
       .eq("id", id);
     setSaving(false);
@@ -237,6 +246,55 @@ export default function EditAgendaPage() {
               rows={3}
             />
           </div>
+          <div>
+            <label className="label">Catatan Lain (Pakaian / Perlengkapan / Lainnya)</label>
+            <textarea
+              className="input min-h-[70px] resize-none"
+              placeholder="Contoh: Pakaian batik/korpri, membawa berkas rapat, dll."
+              value={form.catatan_lain}
+              onChange={(e) => set("catatan_lain", e.target.value)}
+              rows={2}
+            />
+          </div>
+          <div>
+            <label className="label">Apakah ada undangan?</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, ada_undangan: false, nomor_undangan: "" }))}
+                className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+                  !form.ada_undangan
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                }`}
+              >
+                Tidak Ada Undangan
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, ada_undangan: true }))}
+                className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+                  form.ada_undangan
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                }`}
+              >
+                Ada Undangan
+              </button>
+            </div>
+          </div>
+          {form.ada_undangan && (
+            <div>
+              <label className="label">Nomor Surat / Nomor Undangan</label>
+              <input
+                type="text"
+                className="input"
+                placeholder="Contoh: 421.3/125/SMAN1/2026"
+                value={form.nomor_undangan}
+                onChange={(e) => set("nomor_undangan", e.target.value)}
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex md:justify-end">

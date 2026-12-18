@@ -133,22 +133,42 @@ export default async function AgendaDetailPage({
                 </div>
               )}
 
-              {ag.file_undangan && (
+              {ag.catatan_lain && (
+                <div className="pt-2 border-t border-surface-100">
+                  <p className="text-xs font-semibold text-slate-500 mb-1">
+                    Catatan Lain (Pakaian / Lainnya)
+                  </p>
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    {ag.catatan_lain}
+                  </p>
+                </div>
+              )}
+
+              {(ag.ada_undangan || ag.nomor_undangan || ag.file_undangan) && (
                 <div className="pt-3 border-t border-surface-100 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-slate-500">Lampiran Undangan</p>
-                    <a
-                      href={ag.file_undangan}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-primary-600 font-semibold hover:underline"
-                    >
-                      <Paperclip className="w-3.5 h-3.5" />
-                      Buka / Unduh File
-                    </a>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500">Undangan</p>
+                      {ag.nomor_undangan && (
+                        <p className="text-xs text-slate-700 mt-0.5">
+                          Nomor Surat: <span className="font-semibold">{ag.nomor_undangan}</span>
+                        </p>
+                      )}
+                    </div>
+                    {ag.file_undangan && (
+                      <a
+                        href={ag.file_undangan}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-primary-600 font-semibold hover:underline"
+                      >
+                        <Paperclip className="w-3.5 h-3.5" />
+                        Buka / Unduh File
+                      </a>
+                    )}
                   </div>
 
-                  {isInvitationImage && (
+                  {ag.file_undangan && isInvitationImage && (
                     <a href={ag.file_undangan} target="_blank" rel="noreferrer" className="block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -159,7 +179,7 @@ export default async function AgendaDetailPage({
                     </a>
                   )}
 
-                  {isInvitationPdf && (
+                  {ag.file_undangan && isInvitationPdf && (
                     <iframe
                       src={ag.file_undangan}
                       title="Preview Undangan PDF"
