@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Loader2, LogIn, Mail, KeyRound } from "lucide-react";
+import { Loader2, LogIn, IdCard, KeyRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const SKIP_INTRO_KEY = "agendaku_skip_intro";
@@ -26,7 +26,7 @@ const CinematicAgendaIntro = dynamic(
 export default function LoginPageClient() {
   const fadeTimerRef = useRef<number | null>(null);
 
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -77,8 +77,10 @@ export default function LoginPageClient() {
     e.preventDefault();
     setError("");
 
-    if (!email.trim() || !password.trim()) {
-      setError("Email dan password wajib diisi.");
+    const cleanIdentifier = identifier.trim();
+
+    if (!cleanIdentifier || !password.trim()) {
+      setError("NIP / Email dan password wajib diisi.");
       return;
     }
 
@@ -86,13 +88,30 @@ export default function LoginPageClient() {
 
     setLoading(true);
     try {
+      let loginEmail = cleanIdentifier;
+
+      if (!cleanIdentifier.includes("@")) {
+        const cleanNip = cleanIdentifier.replace(/\s+/g, "");
+        const { data: resolvedEmail } = await supabase.rpc("get_login_email_by_nip", {
+          p_nip: cleanNip,
+        });
+        loginEmail =
+          typeof resolvedEmail === "string" && resolvedEmail.includes("@")
+            ? resolvedEmail
+            : `${cleanNip}@agendaku.local`;
+      }
+
       const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: loginEmail,
         password,
       });
 
       if (signInError) {
-        setError(signInError.message);
+        setError(
+          signInError.message.toLowerCase().includes("invalid login credentials")
+            ? "NIP / Email atau password salah."
+            : signInError.message
+        );
         return;
       }
 
@@ -143,15 +162,16 @@ export default function LoginPageClient() {
             {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl p-3">{error}</p>}
 
             <div>
-              <label className="label">Email</label>
+              <label className="label">NIP / Email</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <IdCard className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="email"
+                  type="text"
                   className="input pl-9"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
+                  placeholder="Masukkan NIP atau Email"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  autoComplete="username"
                 />
               </div>
             </div>
