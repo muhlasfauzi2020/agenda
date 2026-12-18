@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/client";
 import {
   User,
   Mail,
-  LogOut,
   Save,
   Loader2,
   BookOpen,
@@ -45,7 +44,6 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const [namaSekolah, setNamaSekolah] = useState(profile?.nama_sekolah ?? "");
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
@@ -139,20 +137,6 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     } finally {
       setUploadingAvatar(false);
       e.target.value = "";
-    }
-  }
-
-  async function handleLogoutRequest() {
-    if (loggingOut) return;
-    setLoggingOut(true);
-
-    try {
-      await supabase.auth.signOut();
-      window.location.replace("/");
-    } catch {
-      window.location.replace("/");
-    } finally {
-      setLoggingOut(false);
     }
   }
 
@@ -300,15 +284,6 @@ export default function ProfilClient({ userId, profile, email }: Props) {
             Aplikasi Digital Efektif Untuk Data Kegiatanku. Dirancang khusus untuk mendukung produktivitas Kepala Sekolah.
           </p>
         </div>
-
-        <button
-          onClick={handleLogoutRequest}
-          disabled={loggingOut}
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 border-red-100 text-red-500 font-semibold text-sm hover:bg-red-50 active:bg-red-100 transition-colors disabled:opacity-60"
-        >
-          {loggingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-          {loggingOut ? "Keluar..." : "Keluar dari akun"}
-        </button>
       </div>
   );
 }
