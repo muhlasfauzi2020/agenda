@@ -44,7 +44,7 @@ const FEATURES = [
 
 function AgendaIllustration() {
   return (
-    <div className="relative mx-auto w-full max-w-[21rem] sm:max-w-[26rem] lg:max-w-none select-none">
+    <div className="relative mx-auto w-full max-w-[18.5rem] sm:max-w-[24rem] lg:max-w-none select-none">
       <div className="absolute inset-4 rounded-full bg-primary-200/40 blur-3xl -z-10" />
       <svg
         viewBox="0 0 480 400"
@@ -147,13 +147,13 @@ export default function GetStartedClient() {
 
       <main className="flex-1">
         {/* HALAMAN 1: Hero & Ilustrasi Agenda */}
-        <section className="min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100svh-4rem)] flex items-center py-4 sm:py-10 lg:py-12">
+        <section className="min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100svh-4rem)] flex items-center py-6 sm:py-10 lg:py-12">
           <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
               {/* Left Copy */}
-              <div className="lg:col-span-6 space-y-3 sm:space-y-5 order-2 lg:order-1">
+              <div className="lg:col-span-6 space-y-4 sm:space-y-5 order-2 lg:order-1">
                 <h1 className="font-display text-[1.6rem] sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.36] sm:leading-[1.3]">
-                  Kelola Kegiatan, Undangan dan Catatan dalam{" "}
+                  Kelola Kegiatan dan Catatan dalam{" "}
                   <span className="text-primary-600">AGENDAKU</span>
                 </h1>
 
