@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-surface-200;
+  }
+
+  body {
+    @apply min-h-screen bg-gradient-to-b from-[#eef8f1] via-[#f7fcf8] to-white text-slate-700 font-sans;
+  }
+}
+
+@layer components {
+  .page-header {
+    @apply sticky top-0 z-40 bg-white/95 backdrop-blur px-4 py-4 border-b border-surface-100;
+    @apply lg:top-6 lg:rounded-2xl lg:border lg:shadow-card lg:px-5;
+  }
+
+  .card {
+    @apply bg-white border border-surface-100 rounded-2xl p-4 shadow-card;
+    @apply md:p-5;
+  }
+
+  .section-title {
+    @apply text-xs uppercase tracking-wide font-semibold text-slate-500 mb-3;
+  }
+
+  .label {
+    @apply block text-xs font-semibold text-slate-500 mb-1.5;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-surface-200 bg-white px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100 transition-all;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 text-white font-semibold text-sm px-4 py-2.5 shadow-float hover:bg-primary-600 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-surface-200 text-slate-600 font-semibold text-sm px-4 py-2.5 hover:bg-surface-50 active:scale-[0.99] transition-all;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-slate-500 hover:bg-surface-50 transition-all;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.45s ease-out both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.35s ease-out both;
+  }
+
+  .animate-stagger-1 {
+    animation-delay: 80ms;
+  }
+
+  .animate-stagger-2 {
+    animation-delay: 140ms;
+  }
+
+  .animate-stagger-3 {
+    animation-delay: 200ms;
+  }
+
+  .animate-stagger-4 {
+    animation-delay: 260ms;
+  }
+
+  .animate-stagger-5 {
+    animation-delay: 320ms;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #dbe3ec;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-table th {
+    background: #f3f7fb !important;
+    font-weight: 700;
+  }
+}
+
+
+@layer components {
+  .print-identity-row {
+    @apply grid grid-cols-[118px_12px_minmax(0,1fr)] md:grid-cols-[190px_16px_minmax(0,1fr)] gap-x-1.5;
+  }
+}
+
+.concept-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.concept-print-table th,
+.concept-print-table td {
+  border: 1px solid #1f2937;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.concept-print-table th {
+  text-align: center;
+  font-weight: 700;
+  background: #f8fafc;
+}
+
+@media print {
+  .print-sheet {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-identity-row {
+    grid-template-columns: 36mm 4mm minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+
+  .concept-print-table {
+    font-size: 10.2pt !important;
+  }
+
+  .concept-print-table th,
+  .concept-print-table td {
+    border-color: #111827 !important;
+    padding: 4px 6px !important;
+    background: #ffffff !important;
+  }
+}

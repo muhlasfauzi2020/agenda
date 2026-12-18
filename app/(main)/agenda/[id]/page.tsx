@@ -1,0 +1,182 @@
+import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/supabase/auth";
+import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
+import {
+  formatTanggal,
+  formatWaktu,
+  KATEGORI_COLORS,
+  KATEGORI_LABELS,
+} from "@/lib/utils";
+import { ArrowLeft, MapPin, Clock, CalendarDays, Paperclip } from "lucide-react";
+import type {
+  Agenda,
+  Catatan,
+  TindakLanjut,
+  Dokumentasi,
+  KategoriAgenda,
+} from "@/types";
+import AgendaStatusButton from "@/components/agenda/AgendaStatusButton";
+import CatatanSection from "@/components/agenda/CatatanSection";
+import TindakLanjutSection from "@/components/agenda/TindakLanjutSection";
+import DokumentasiSection from "@/components/agenda/DokumentasiSection";
+import AgendaDeleteButton from "@/components/agenda/AgendaDeleteButton";
+
+export const dynamic = "force-dynamic";
+
+export default async function AgendaDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) redirect("/auth/login");
+
+  const { data: agenda } = await supabase
+    .from("agenda")
+    .select("*")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .single();
+  if (!agenda) notFound();
+
+  const { data: catatan } = await supabase
+    .from("catatan")
+    .select("*")
+    .eq("agenda_id", id)
+    .maybeSingle();
+
+  const { data: tindakLanjut } = await supabase
+    .from("tindak_lanjut")
+    .select("*")
+    .eq("agenda_id", id)
+    .order("created_at");
+
+  const { data: dokumentasi } = await supabase
+    .from("dokumentasi")
+    .select("*")
+    .eq("agenda_id", id)
+    .order("created_at");
+
+  const ag = agenda as Agenda;
+
+  return (
+    <div className="min-h-screen pb-8">
+      <div className="page-header flex items-center gap-3">
+        <Link href="/agenda" className="btn-ghost p-2 -ml-1">
+          <ArrowLeft className="w-5 h-5" />
+        </Link>
+        <h1 className="font-display font-bold text-base text-slate-800 flex-1 truncate">
+          Detail Agenda
+        </h1>
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/agenda/${id}/edit`}
+            className="btn-ghost text-primary-600 text-xs font-semibold px-3 py-1.5"
+          >
+            Edit
+          </Link>
+          <AgendaDeleteButton agendaId={id} />
+        </div>
+      </div>
+
+      <div className="px-4 md:px-6 pt-4 md:pt-5">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+          <div className="space-y-4">
+            <div className="card space-y-4 animate-slide-up">
+              <div>
+                <span
+                  className={`badge mb-2 ${KATEGORI_COLORS[ag.kategori as KategoriAgenda]}`}
+                >
+                  {KATEGORI_LABELS[ag.kategori as KategoriAgenda]}
+                </span>
+                <h2 className="font-display font-bold text-xl text-slate-800 leading-tight">
+                  {ag.judul}
+                </h2>
+              </div>
+
+              <div className="space-y-2.5">
+                <InfoRow
+                  icon={<CalendarDays className="w-4 h-4 text-primary-500" />}
+                  label={formatTanggal(ag.tanggal_mulai)}
+                />
+                <InfoRow
+                  icon={<Clock className="w-4 h-4 text-primary-500" />}
+                  label={`${formatWaktu(ag.tanggal_mulai)} - ${formatWaktu(
+                    ag.tanggal_selesai
+                  )}`}
+                />
+                {ag.lokasi && (
+                  <InfoRow
+                    icon={<MapPin className="w-4 h-4 text-primary-500" />}
+                    label={ag.lokasi}
+                  />
+                )}
+              </div>
+
+              {ag.deskripsi && (
+                <div className="pt-2 border-t border-surface-100">
+                  <p className="text-xs font-semibold text-slate-500 mb-1">Deskripsi</p>
+                  <p className="text-sm text-slate-700 leading-relaxed">{ag.deskripsi}</p>
+                </div>
+              )}
+
+              {ag.file_undangan && (
+                <div className="pt-2 border-t border-surface-100">
+                  <a
+                    href={ag.file_undangan}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 text-sm text-primary-600 font-semibold hover:underline"
+                  >
+                    <Paperclip className="w-4 h-4" />
+                    Unduh File Undangan
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="card animate-slide-up animate-stagger-1">
+              <p className="section-title">Pelaksanaan</p>
+              <AgendaStatusButton agendaId={ag.id} currentStatus={ag.status} />
+            </div>
+
+            <div className="card animate-slide-up animate-stagger-2">
+              <p className="section-title">Dokumentasi</p>
+              <DokumentasiSection
+                agendaId={ag.id}
+                dokumentasi={(dokumentasi ?? []) as Dokumentasi[]}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+            <div className="card animate-slide-up animate-stagger-3">
+              <p className="section-title">Catatan Kegiatan</p>
+              <CatatanSection agendaId={ag.id} catatan={catatan as Catatan | null} />
+            </div>
+
+            <div className="card animate-slide-up animate-stagger-4">
+              <p className="section-title">Implementasi Kegiatan</p>
+              <TindakLanjutSection
+                agendaId={ag.id}
+                items={(tindakLanjut ?? []) as TindakLanjut[]}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoRow({ icon, label }: { icon: React.ReactNode; label: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      {icon}
+      <span className="text-sm text-slate-700">{label}</span>
+    </div>
+  );
+}

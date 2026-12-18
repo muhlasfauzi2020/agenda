@@ -1,0 +1,192 @@
+import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/supabase/auth";
+import { redirect } from "next/navigation";
+import {
+  formatTanggal,
+  formatWaktu,
+  KATEGORI_LABELS,
+  STATUS_LABELS,
+} from "@/lib/utils";
+import type { Agenda, KategoriAgenda, StatusAgenda } from "@/types";
+import PrintActions from "@/components/agenda/PrintActions";
+import AutoPrintTrigger from "@/components/agenda/AutoPrintTrigger";
+
+export const dynamic = "force-dynamic";
+
+type SortAgenda = "tanggal_desc" | "tanggal_asc" | "status";
+type SearchParams = {
+  kategori?: string;
+  status?: string;
+  q?: string;
+  sort?: SortAgenda;
+  autoprint?: string;
+};
+
+type UserPrintProfile = {
+  name: string | null;
+  jabatan: string | null;
+  nip: string | null;
+  nama_sekolah: string | null;
+};
+
+export default async function AgendaPrintPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const supabase = await createClient();
+  const user = await getAuthenticatedUser(supabase);
+  if (!user) redirect("/auth/login");
+
+  const params = await searchParams;
+  const { kategori, status, q, autoprint } = params;
+  const sort: SortAgenda = params.sort ?? "tanggal_desc";
+
+  let query = supabase.from("agenda").select("*").eq("user_id", user.id);
+
+  if (kategori && kategori !== "semua") query = query.eq("kategori", kategori);
+  if (status && status !== "semua") query = query.eq("status", status);
+  if (q) query = query.ilike("judul", `%${q}%`);
+
+  if (sort === "tanggal_asc") {
+    query = query.order("tanggal_mulai", { ascending: true });
+  } else if (sort === "status") {
+    query = query
+      .order("status", { ascending: true })
+      .order("tanggal_mulai", { ascending: false });
+  } else {
+    query = query.order("tanggal_mulai", { ascending: false });
+  }
+
+  const [{ data: agendaData }, { data: profileData }] = await Promise.all([
+    query,
+    supabase
+      .from("users")
+      .select("name, jabatan, nip, nama_sekolah")
+      .eq("id", user.id)
+      .maybeSingle(),
+  ]);
+
+  const list = (agendaData ?? []) as Agenda[];
+  const profile = (profileData ?? null) as UserPrintProfile | null;
+
+  const generatedAt = new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "full",
+    timeStyle: "short",
+  }).format(new Date());
+
+  const namaLengkap = profile?.name?.trim() || user.email?.split("@")[0] || "Kepala Sekolah";
+  const jabatan = profile?.jabatan?.trim() || "Kepala Sekolah";
+  const nip = profile?.nip?.trim() || "-";
+  const namaSekolah = profile?.nama_sekolah?.trim() || "-";
+
+  const fillerRows = list.length > 0 ? 2 : 4;
+
+  return (
+    <div className="min-h-screen bg-surface-50 print:bg-white">
+      <main className="mx-auto w-full max-w-6xl px-4 py-4 md:px-6 md:py-6 print:max-w-none print:px-0 print:py-0">
+        <PrintActions />
+
+        <AutoPrintTrigger enabled={autoprint === "1"} />
+
+        <section className="print-sheet mt-3 md:mt-4 bg-white border border-surface-200 rounded-2xl p-5 md:p-7 shadow-card print:mt-0 print:border-0 print:rounded-none print:p-0 print:shadow-none">
+          <header className="mb-4 print:mb-3">
+            <p className="text-xl md:text-2xl leading-tight text-slate-900">Agenda Kegiatan</p>
+            <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight uppercase text-slate-950 leading-tight">
+              {jabatan}
+            </h1>
+            <p className="mt-1 text-sm md:text-base text-slate-500">Dicetak: {generatedAt}</p>
+          </header>
+
+          <div className="space-y-1 mb-3 md:mb-4 text-sm md:text-base text-slate-900 leading-snug">
+            <div className="print-identity-row">
+              <span>Nama Lengkap</span>
+              <span>:</span>
+              <span>{namaLengkap}</span>
+            </div>
+            <div className="print-identity-row">
+              <span>NIP</span>
+              <span>:</span>
+              <span>{nip}</span>
+            </div>
+            <div className="print-identity-row">
+              <span>Sekolah</span>
+              <span>:</span>
+              <span>{namaSekolah}</span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="concept-print-table min-w-full text-xs md:text-sm">
+              <colgroup>
+                <col style={{ width: "5%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "20%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "10%" }} />
+                <col style={{ width: "27%" }} />
+                <col style={{ width: "14%" }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kategori</th>
+                  <th>Kegiatan</th>
+                  <th>Tanggal</th>
+                  <th>Waktu</th>
+                  <th>Lokasi</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-center text-slate-500">
+                      Belum ada data agenda.
+                    </td>
+                  </tr>
+                ) : (
+                  list.map((item, index) => (
+                    <tr key={item.id}>
+                      <td className="text-center">{index + 1}</td>
+                      <td>{KATEGORI_LABELS[item.kategori as KategoriAgenda]}</td>
+                      <td>{item.judul}</td>
+                      <td>{formatTanggal(item.tanggal_mulai, "EEEE, d MMMM yyyy")}</td>
+                      <td>{`${formatWaktu(item.tanggal_mulai).replace(":", ".")} WIB`}</td>
+                      <td>{item.lokasi || "-"}</td>
+                      <td>{STATUS_LABELS[item.status as StatusAgenda]}</td>
+                    </tr>
+                  ))
+                )}
+
+                {list.length > 0 && (
+                  <tr>
+                    <td className="text-center">dst</td>
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                  </tr>
+                )}
+
+                {Array.from({ length: fillerRows }).map((_, idx) => (
+                  <tr key={`filler-${idx}`}>
+                    <td>&nbsp;</td>
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
