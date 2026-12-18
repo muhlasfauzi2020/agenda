@@ -49,20 +49,6 @@ const config: Config = {
         card: "0 10px 24px -18px rgba(15, 23, 42, 0.3)",
         float: "0 16px 30px -20px rgba(13, 148, 136, 0.72)",
       },
-      keyframes: {
-        slideUp: {
-          "0%": { opacity: "0", transform: "translateY(14px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        fadeIn: {
-          "0%": { opacity: "0" },
-          "100%": { opacity: "1" },
-        },
-      },
-      animation: {
-        "slide-up": "slideUp 0.45s ease-out both",
-        "fade-in": "fadeIn 0.35s ease-out both",
-      },
     },
   },
   plugins: [],

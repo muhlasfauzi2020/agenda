@@ -1,9 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -16,11 +15,6 @@ import {
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
-const CinematicAgendaIntro = dynamic(() => import("@/components/auth/CinematicAgendaIntro"), {
-  ssr: false,
-  loading: () => <div className="fixed inset-0 z-[160] bg-[#040f07]" aria-hidden="true" />,
-});
-
 const NAV_ITEMS = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/agenda", icon: CalendarDays, label: "Agenda" },
@@ -32,22 +26,14 @@ const NAV_ITEMS = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
-  const [isClosingApp, setIsClosingApp] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const actionItem = NAV_ITEMS.find((item) => item.isAction);
-  const isLogoutBusy = loggingOut || isClosingApp;
+  const isLogoutBusy = loggingOut;
 
-  function handleLogoutRequest() {
-    if (isLogoutBusy) return;
-    if (!confirm("Yakin ingin keluar dari akun?")) return;
-
-    setLogoutError("");
-    setIsClosingApp(true);
-  }
-
-  const handleCloseAnimationComplete = useCallback(async () => {
+  async function handleLogoutRequest() {
     if (loggingOut) return;
 
+    setLogoutError("");
     setLoggingOut(true);
 
     try {
@@ -55,28 +41,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
 
-      window.sessionStorage.setItem("agendaku_skip_intro", "1");
       window.location.replace("/");
     } catch (error) {
       console.error("[logout] signOut failed:", error);
       setLogoutError("Gagal keluar. Coba lagi.");
       setLoggingOut(false);
-      setIsClosingApp(false);
     }
-  }, [loggingOut]);
+  }
 
   return (
-    <div className={cn("min-h-screen", isClosingApp && "overflow-hidden")}>
-      {isClosingApp && (
-        <CinematicAgendaIntro mode="close" onComplete={handleCloseAnimationComplete} />
-      )}
-
-      <div
-        className={cn(
-          "mx-auto w-full max-w-[1520px] lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[292px_minmax(0,1fr)] xl:gap-8 xl:px-8",
-          isClosingApp && "pointer-events-none"
-        )}
-      >
+    <div className="min-h-screen">
+      <div className="mx-auto w-full max-w-[1520px] lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[292px_minmax(0,1fr)] xl:gap-8 xl:px-8">
         <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
           <div className="card bg-gradient-to-br from-primary-600 to-primary-500 text-white border-0 mt-5">
             <p className="text-[11px] uppercase tracking-[0.16em] text-primary-100">Aplikasi Pribadi</p>
@@ -124,7 +99,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             ) : (
               <LogOut className="w-4 h-4" />
             )}
-            {isClosingApp ? "Menutup..." : loggingOut ? "Keluar..." : "Keluar"}
+            {loggingOut ? "Keluar..." : "Keluar"}
           </button>
         </aside>
 

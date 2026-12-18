@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -18,7 +18,6 @@ import {
   Camera,
 } from "lucide-react";
 import type { UserRole } from "@/types";
-import CinematicAgendaIntro from "@/components/auth/CinematicAgendaIntro";
 import { compressImageFile } from "@/lib/upload-compression";
 
 interface Props {
@@ -47,7 +46,6 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [isClosingApp, setIsClosingApp] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
@@ -144,35 +142,23 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     }
   }
 
-  function handleLogoutRequest() {
-    if (loggingOut || isClosingApp) return;
-    if (!confirm("Yakin ingin keluar?")) return;
-    setIsClosingApp(true);
-  }
-
-  const handleCloseAnimationComplete = useCallback(async () => {
+  async function handleLogoutRequest() {
+    if (loggingOut) return;
     setLoggingOut(true);
 
     try {
       await supabase.auth.signOut();
-      window.sessionStorage.setItem("agendaku_skip_intro", "1");
       window.location.replace("/");
     } catch {
       window.location.replace("/");
     } finally {
       setLoggingOut(false);
-      setIsClosingApp(false);
     }
-  }, [router, supabase]);
+  }
 
   return (
-    <>
-      {isClosingApp && (
-        <CinematicAgendaIntro mode="close" onComplete={handleCloseAnimationComplete} />
-      )}
-
-      <div className="px-4 md:px-6 pt-4 md:pt-5 pb-8 space-y-4">
-        <div className="card flex flex-col items-center py-6 animate-slide-up">
+    <div className="px-4 md:px-6 pt-4 md:pt-5 pb-8 space-y-4">
+      <div className="card flex flex-col items-center py-6">
           <div className="relative w-20 h-20 rounded-3xl overflow-hidden mb-3 shadow-float bg-gradient-to-br from-primary-400 to-primary-600">
             <span className="absolute inset-0 flex items-center justify-center text-3xl font-display font-bold text-white">
               {(name || email || "A").charAt(0).toUpperCase()}
@@ -317,14 +303,13 @@ export default function ProfilClient({ userId, profile, email }: Props) {
 
         <button
           onClick={handleLogoutRequest}
-          disabled={loggingOut || isClosingApp}
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 border-red-100 text-red-500 font-semibold text-sm hover:bg-red-50 active:bg-red-100 transition-all animate-slide-up animate-stagger-3 disabled:opacity-60"
+          disabled={loggingOut}
+          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 border-red-100 text-red-500 font-semibold text-sm hover:bg-red-50 active:bg-red-100 transition-colors disabled:opacity-60"
         >
-          {loggingOut || isClosingApp ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-          {loggingOut || isClosingApp ? "Keluar..." : "Keluar dari akun"}
+          {loggingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+          {loggingOut ? "Keluar..." : "Keluar dari akun"}
         </button>
       </div>
-    </>
   );
 }
 
