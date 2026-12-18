@@ -138,7 +138,7 @@ export default function GetStartedClient() {
                 AGENDAKU
               </span>
               <span className="block text-[10px] sm:text-[11px] text-slate-500 leading-snug">
-                Aplikasi Agenda Kegiatan Digital
+                Manajemen Kegiatan Kepala Sekolah
               </span>
             </div>
           </Link>
