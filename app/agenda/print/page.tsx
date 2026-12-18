@@ -10,6 +10,7 @@ import {
 import type { Agenda, KategoriAgenda, StatusAgenda } from "@/types";
 import PrintActions from "@/components/agenda/PrintActions";
 import AutoPrintTrigger from "@/components/agenda/AutoPrintTrigger";
+import PrintSignatureBlock from "@/components/agenda/PrintSignatureBlock";
 
 export const dynamic = "force-dynamic";
 
@@ -186,6 +187,13 @@ export default async function AgendaPrintPage({
             </table>
           </div>
         </section>
+
+        <PrintSignatureBlock
+          nama={namaLengkap}
+          jabatan={jabatan}
+          nip={nip}
+          tanggalCetak={formatTanggal(new Date().toISOString(), "d MMMM yyyy")}
+        />
       </main>
     </div>
   );

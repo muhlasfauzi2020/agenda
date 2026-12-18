@@ -14,6 +14,7 @@ import {
   IdCard,
   School,
   Camera,
+  KeyRound,
 } from "lucide-react";
 import type { UserRole } from "@/types";
 import { compressImageFile } from "@/lib/upload-compression";
@@ -47,6 +48,11 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const [saveError, setSaveError] = useState("");
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
   const [avatarVisible, setAvatarVisible] = useState(true);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [passwordMsg, setPasswordMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const avatarBaseUrl = supabase.storage
     .from("undangan")
@@ -137,6 +143,33 @@ export default function ProfilClient({ userId, profile, email }: Props) {
       setUploadingAvatar(false);
       e.target.value = "";
     }
+  }
+
+  async function handleUpdatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPasswordMsg(null);
+
+    if (newPassword.length < 6) {
+      setPasswordMsg({ type: "err", text: "Password minimal 6 karakter." });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordMsg({ type: "err", text: "Konfirmasi password tidak cocok." });
+      return;
+    }
+
+    setUpdatingPassword(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setUpdatingPassword(false);
+
+    if (error) {
+      setPasswordMsg({ type: "err", text: error.message });
+      return;
+    }
+
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordMsg({ type: "ok", text: "Password berhasil diperbarui." });
   }
 
   return (
@@ -271,6 +304,68 @@ export default function ProfilClient({ userId, profile, email }: Props) {
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saved ? "Tersimpan" : "Simpan perubahan"}
           </button>
+
+          <div className="pt-2 border-t border-surface-100">
+            <button
+              type="button"
+              onClick={() => {
+                setShowPasswordForm((prev) => !prev);
+                setPasswordMsg(null);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              {showPasswordForm ? "Tutup Ubah Password" : "Ubah Password"}
+            </button>
+
+            {showPasswordForm && (
+              <form onSubmit={handleUpdatePassword} className="mt-2.5 space-y-2.5">
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <div>
+                    <label className="label">Password Baru</label>
+                    <input
+                      type="password"
+                      className="input"
+                      placeholder="Minimal 6 karakter"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      autoComplete="new-password"
+                    />
+                  </div>
+                  <div>
+                    <label className="label">Konfirmasi Password</label>
+                    <input
+                      type="password"
+                      className="input"
+                      placeholder="Ulangi password baru"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
+                    />
+                  </div>
+                </div>
+                {passwordMsg && (
+                  <p
+                    className={`text-xs rounded-xl px-3 py-2 border ${
+                      passwordMsg.type === "ok"
+                        ? "text-primary-700 bg-primary-50 border-primary-100"
+                        : "text-red-600 bg-red-50 border-red-100"
+                    }`}
+                  >
+                    {passwordMsg.text}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={updatingPassword}
+                  className="btn-secondary w-full text-xs py-2"
+                >
+                  {updatingPassword ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                  {updatingPassword ? "Memperbarui..." : "Simpan Password Baru"}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
   );
