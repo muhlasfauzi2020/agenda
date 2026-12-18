@@ -205,7 +205,7 @@ export default async function AgendaDetailPrintPage({
 
         <section className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-            Daftar Implementasi / Tindak Lanjut
+            Tindak Lanjut Kegiatan
           </h2>
           {followUps.length === 0 ? (
             <p className="text-xs text-slate-500 italic">Belum ada item tindak lanjut.</p>
