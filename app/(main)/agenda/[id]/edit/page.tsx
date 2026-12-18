@@ -3,9 +3,16 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { KATEGORI_OPTIONS, toIsoFromWibLocalInput, toWibLocalInput } from "@/lib/utils";
+import {
+  formatTanggal,
+  formatWaktu,
+  KATEGORI_OPTIONS,
+  toIsoFromWibLocalInput,
+  toWibLocalInput,
+} from "@/lib/utils";
+import { findScheduleConflicts, type ScheduleConflict } from "@/lib/agenda-schedule";
 import type { KategoriAgenda } from "@/types";
 
 const KATEGORI_OPTS: { value: KategoriAgenda; label: string }[] = KATEGORI_OPTIONS;
@@ -18,6 +25,7 @@ export default function EditAgendaPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const [conflicts, setConflicts] = useState<ScheduleConflict[]>([]);
   const [form, setForm] = useState({
     judul: "",
     kategori: "kegiatan_sekolah" as KategoriAgenda,
@@ -52,6 +60,34 @@ export default function EditAgendaPage() {
   function set(key: string, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
   }
+
+  useEffect(() => {
+    let active = true;
+    async function checkConflicts() {
+      if (!form.tanggal_mulai || !form.tanggal_selesai) {
+        if (active) setConflicts([]);
+        return;
+      }
+      const startIso = toIsoFromWibLocalInput(form.tanggal_mulai);
+      const endIso = toIsoFromWibLocalInput(form.tanggal_selesai);
+      if (new Date(endIso) <= new Date(startIso)) {
+        if (active) setConflicts([]);
+        return;
+      }
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || !active) return;
+
+      const found = await findScheduleConflicts(supabase, user.id, startIso, endIso, id);
+      if (active) setConflicts(found);
+    }
+    checkConflicts();
+    return () => {
+      active = false;
+    };
+  }, [form.tanggal_mulai, form.tanggal_selesai, id]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -169,6 +205,20 @@ export default function EditAgendaPage() {
               />
             </div>
           </div>
+          {conflicts.length > 0 && (
+            <div className="rounded-xl border border-accent-200 bg-accent-50 p-3 text-xs text-accent-800 space-y-1">
+              <p className="font-semibold flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-accent-600 shrink-0" />
+                Terdeteksi {conflicts.length} jadwal yang waktunya beririsan:
+              </p>
+              {conflicts.map((item) => (
+                <p key={item.id} className="text-accent-700 pl-5">
+                  • {item.judul} ({formatTanggal(item.tanggal_mulai, "d MMM")}, {formatWaktu(item.tanggal_mulai)}–{formatWaktu(item.tanggal_selesai)})
+                </p>
+              ))}
+            </div>
+          )}
+
           <div>
             <label className="label">Lokasi</label>
             <input

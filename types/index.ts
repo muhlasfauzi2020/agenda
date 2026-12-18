@@ -4,7 +4,7 @@ export type StatusAgenda = "planned" | "completed";
 
 export type StatusTindakLanjut = "pending" | "done";
 
-export type UserRole = "admin";
+export type UserRole = "admin" | "operator";
 
 export interface Agenda {
   id: string;
@@ -35,6 +35,7 @@ export interface TindakLanjut {
   id: string;
   agenda_id: string;
   deskripsi: string;
+  disposisi_ke?: string | null;
   deadline: string | null;
   status: StatusTindakLanjut;
   created_at?: string;

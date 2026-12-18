@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, Repeat, Upload, X } from "lucide-react";
 import Link from "next/link";
-import { KATEGORI_OPTIONS, toIsoFromWibLocalInput } from "@/lib/utils";
+import { formatTanggal, formatWaktu, KATEGORI_OPTIONS, toIsoFromWibLocalInput } from "@/lib/utils";
+import {
+  buildRecurringSlots,
+  findScheduleConflicts,
+  type RepeatMode,
+  type ScheduleConflict,
+} from "@/lib/agenda-schedule";
 import type { KategoriAgenda } from "@/types";
 import {
   compressImageFile,
@@ -24,6 +30,8 @@ export default function TambahAgendaPage() {
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileNote, setFileNote] = useState("");
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>("none");
+  const [conflicts, setConflicts] = useState<ScheduleConflict[]>([]);
 
   const [form, setForm] = useState({
     judul: "",
@@ -37,6 +45,34 @@ export default function TambahAgendaPage() {
   function set(key: string, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
   }
+
+  useEffect(() => {
+    let active = true;
+    async function checkConflicts() {
+      if (!form.tanggal_mulai || !form.tanggal_selesai) {
+        if (active) setConflicts([]);
+        return;
+      }
+      const startIso = toIsoFromWibLocalInput(form.tanggal_mulai);
+      const endIso = toIsoFromWibLocalInput(form.tanggal_selesai);
+      if (new Date(endIso) <= new Date(startIso)) {
+        if (active) setConflicts([]);
+        return;
+      }
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || !active) return;
+
+      const found = await findScheduleConflicts(supabase, user.id, startIso, endIso);
+      if (active) setConflicts(found);
+    }
+    checkConflicts();
+    return () => {
+      active = false;
+    };
+  }, [form.tanggal_mulai, form.tanggal_selesai]);
 
   async function handlePickFile(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = e.target.files?.[0] ?? null;
@@ -148,17 +184,23 @@ export default function TambahAgendaPage() {
       }
     }
 
-    const { error: insertErr } = await supabase.from("agenda").insert({
+    const startIso = toIsoFromWibLocalInput(form.tanggal_mulai);
+    const endIso = toIsoFromWibLocalInput(form.tanggal_selesai);
+    const slots = buildRecurringSlots(startIso, endIso, repeatMode);
+
+    const rows = slots.map((slot) => ({
       user_id: user.id,
       judul: form.judul.trim(),
       kategori: form.kategori,
-      tanggal_mulai: toIsoFromWibLocalInput(form.tanggal_mulai),
-      tanggal_selesai: toIsoFromWibLocalInput(form.tanggal_selesai),
+      tanggal_mulai: slot.tanggal_mulai,
+      tanggal_selesai: slot.tanggal_selesai,
       lokasi: form.lokasi.trim() || null,
       deskripsi: form.deskripsi.trim() || null,
       file_undangan: fileUrl,
       status: "planned",
-    });
+    }));
+
+    const { error: insertErr } = await supabase.from("agenda").insert(rows);
 
     setLoading(false);
     if (insertErr) {
@@ -240,6 +282,36 @@ export default function TambahAgendaPage() {
                 required
               />
             </div>
+          </div>
+
+          {conflicts.length > 0 && (
+            <div className="rounded-xl border border-accent-200 bg-accent-50 p-3 text-xs text-accent-800 space-y-1">
+              <p className="font-semibold flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-accent-600 shrink-0" />
+                Terdeteksi {conflicts.length} jadwal yang waktunya beririsan:
+              </p>
+              {conflicts.map((item) => (
+                <p key={item.id} className="text-accent-700 pl-5">
+                  • {item.judul} ({formatTanggal(item.tanggal_mulai, "d MMM")}, {formatWaktu(item.tanggal_mulai)}–{formatWaktu(item.tanggal_selesai)})
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div>
+            <label className="label flex items-center gap-1.5">
+              <Repeat className="w-3.5 h-3.5 text-primary-500" />
+              Pengulangan Jadwal
+            </label>
+            <select
+              className="input"
+              value={repeatMode}
+              onChange={(e) => setRepeatMode(e.target.value as RepeatMode)}
+            >
+              <option value="none">Tidak berulang (1 kali)</option>
+              <option value="weekly_4">Ulangi mingguan (4 pertemuan)</option>
+              <option value="monthly_3">Ulangi bulanan (3 pertemuan)</option>
+            </select>
           </div>
 
           <div>

@@ -20,6 +20,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import type { Agenda, KategoriAgenda } from "@/types";
+import ReminderCard from "@/components/dashboard/ReminderCard";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function DashboardPage() {
     monthEndIso: akhirBulan,
   } = getWibRangeAnchors(now);
   const sekarangIso = now.toISOString();
+  const tigaHariIso = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
 
   const [
     profileResult,
@@ -46,6 +48,7 @@ export default async function DashboardPage() {
     totalBulanResult,
     selesaiBulanResult,
     tlBelumSelesaiResult,
+    tlDekatResult,
   ] = await Promise.all([
     supabase
       .from("users")
@@ -84,6 +87,12 @@ export default async function DashboardPage() {
       .eq("status", "pending")
       .lt("deadline", sekarangIso)
       .order("deadline"),
+    supabase
+      .from("tindak_lanjut")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+      .gte("deadline", sekarangIso)
+      .lte("deadline", tigaHariIso),
   ]);
 
   const profile = profileResult.data;
@@ -92,6 +101,8 @@ export default async function DashboardPage() {
   const totalBulan = totalBulanResult.count ?? 0;
   const selesaiBulan = selesaiBulanResult.count ?? 0;
   const tlBelumSelesai = tlBelumSelesaiResult.data ?? [];
+  const tlDekatCount = tlDekatResult.count ?? 0;
+  const plannedToday = agendaHariIni.filter((item) => item.status === "planned");
 
   const name = profile?.name || user.email?.split("@")[0] || "Kepala Sekolah";
   const greeting = getGreeting();
@@ -165,6 +176,12 @@ export default async function DashboardPage() {
           </div>
 
           <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+            <ReminderCard
+              plannedTodayCount={plannedToday.length}
+              upcomingFollowUpsCount={tlDekatCount}
+              nextAgendaTitle={plannedToday[0]?.judul}
+            />
+
             {tlBelumSelesai && tlBelumSelesai.length > 0 && (
               <div className="bg-accent-50 border border-accent-200 rounded-2xl p-4 flex gap-3 animate-slide-up animate-stagger-1">
                 <AlertCircle className="w-5 h-5 text-accent-500 flex-shrink-0 mt-0.5" />

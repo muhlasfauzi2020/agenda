@@ -8,7 +8,7 @@ import {
   KATEGORI_COLORS,
   KATEGORI_LABELS,
 } from "@/lib/utils";
-import { ArrowLeft, MapPin, Clock, CalendarDays, Paperclip } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, CalendarDays, Paperclip, Printer } from "lucide-react";
 import type {
   Agenda,
   Catatan,
@@ -42,25 +42,26 @@ export default async function AgendaDetailPage({
     .single();
   if (!agenda) notFound();
 
-  const { data: catatan } = await supabase
-    .from("catatan")
-    .select("*")
-    .eq("agenda_id", id)
-    .maybeSingle();
-
-  const { data: tindakLanjut } = await supabase
-    .from("tindak_lanjut")
-    .select("*")
-    .eq("agenda_id", id)
-    .order("created_at");
-
-  const { data: dokumentasi } = await supabase
-    .from("dokumentasi")
-    .select("*")
-    .eq("agenda_id", id)
-    .order("created_at");
+  const [{ data: catatan }, { data: tindakLanjut }, { data: dokumentasi }] =
+    await Promise.all([
+      supabase.from("catatan").select("*").eq("agenda_id", id).maybeSingle(),
+      supabase
+        .from("tindak_lanjut")
+        .select("*")
+        .eq("agenda_id", id)
+        .order("created_at"),
+      supabase
+        .from("dokumentasi")
+        .select("*")
+        .eq("agenda_id", id)
+        .order("created_at"),
+    ]);
 
   const ag = agenda as Agenda;
+  const isInvitationPdf = Boolean(ag.file_undangan?.toLowerCase().split("?")[0].endsWith(".pdf"));
+  const isInvitationImage = Boolean(
+    ag.file_undangan?.toLowerCase().split("?")[0].match(/\.(jpg|jpeg|png|webp|gif)$/)
+  );
 
   return (
     <div className="min-h-screen pb-8">
@@ -72,6 +73,15 @@ export default async function AgendaDetailPage({
           Detail Agenda
         </h1>
         <div className="flex items-center gap-1">
+          <Link
+            href={`/agenda/${id}/print?autoprint=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost text-slate-600 text-xs font-semibold px-2.5 py-1.5 inline-flex items-center gap-1"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Cetak Notulen</span>
+          </Link>
           <Link
             href={`/agenda/${id}/edit`}
             className="btn-ghost text-primary-600 text-xs font-semibold px-3 py-1.5"
@@ -124,16 +134,38 @@ export default async function AgendaDetailPage({
               )}
 
               {ag.file_undangan && (
-                <div className="pt-2 border-t border-surface-100">
-                  <a
-                    href={ag.file_undangan}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 text-sm text-primary-600 font-semibold hover:underline"
-                  >
-                    <Paperclip className="w-4 h-4" />
-                    Unduh File Undangan
-                  </a>
+                <div className="pt-3 border-t border-surface-100 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-slate-500">Lampiran Undangan</p>
+                    <a
+                      href={ag.file_undangan}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-primary-600 font-semibold hover:underline"
+                    >
+                      <Paperclip className="w-3.5 h-3.5" />
+                      Buka / Unduh File
+                    </a>
+                  </div>
+
+                  {isInvitationImage && (
+                    <a href={ag.file_undangan} target="_blank" rel="noreferrer" className="block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={ag.file_undangan}
+                        alt="Preview Undangan"
+                        className="w-full max-h-80 object-contain rounded-xl border border-surface-200 bg-surface-50"
+                      />
+                    </a>
+                  )}
+
+                  {isInvitationPdf && (
+                    <iframe
+                      src={ag.file_undangan}
+                      title="Preview Undangan PDF"
+                      className="w-full h-80 rounded-xl border border-surface-200 bg-surface-50"
+                    />
+                  )}
                 </div>
               )}
             </div>

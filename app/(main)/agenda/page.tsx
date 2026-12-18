@@ -13,11 +13,20 @@ import {
 import { CalendarDays, MapPin, Clock, Download, Printer } from "lucide-react";
 import type { Agenda, KategoriAgenda, StatusAgenda } from "@/types";
 import AgendaFilters from "@/components/agenda/AgendaFilters";
+import AgendaCalendarView from "@/components/agenda/AgendaCalendarView";
 
 export const dynamic = "force-dynamic";
 
 type SortAgenda = "tanggal_desc" | "tanggal_asc" | "status";
-type SearchParams = { kategori?: string; status?: string; q?: string; sort?: SortAgenda };
+type SearchParams = {
+  kategori?: string;
+  status?: string;
+  q?: string;
+  sort?: SortAgenda;
+  view?: string;
+  dari?: string;
+  sampai?: string;
+};
 
 export default async function AgendaPage({
   searchParams,
@@ -29,14 +38,22 @@ export default async function AgendaPage({
   if (!user) redirect("/auth/login");
 
   const params = await searchParams;
-  const { kategori, status, q } = params;
+  const { kategori, status, q, dari, sampai } = params;
   const sort: SortAgenda = params.sort ?? "tanggal_desc";
+  const isCalendarView = params.view === "kalender";
 
   let query = supabase.from("agenda").select("*").eq("user_id", user.id);
 
   if (kategori && kategori !== "semua") query = query.eq("kategori", kategori);
   if (status && status !== "semua") query = query.eq("status", status);
-  if (q) query = query.ilike("judul", `%${q}%`);
+  if (q?.trim()) {
+    const safeQ = q.trim().replace(/[,()]/g, " ");
+    query = query.or(
+      `judul.ilike.%${safeQ}%,lokasi.ilike.%${safeQ}%,deskripsi.ilike.%${safeQ}%`
+    );
+  }
+  if (dari) query = query.gte("tanggal_mulai", `${dari}T00:00:00+07:00`);
+  if (sampai) query = query.lte("tanggal_mulai", `${sampai}T23:59:59+07:00`);
 
   if (sort === "tanggal_asc") {
     query = query.order("tanggal_mulai", { ascending: true });
@@ -54,6 +71,8 @@ export default async function AgendaPage({
     (kategori && kategori !== "semua") ||
     (status && status !== "semua") ||
     Boolean(q?.trim()) ||
+    Boolean(dari) ||
+    Boolean(sampai) ||
     (sort && sort !== "tanggal_desc");
 
   const exportParams = new URLSearchParams();
@@ -98,7 +117,9 @@ export default async function AgendaPage({
           </a>
         </div>
 
-        {list.length === 0 ? (
+        {isCalendarView ? (
+          <AgendaCalendarView agendas={list} />
+        ) : list.length === 0 ? (
           <div className="card text-center py-12 animate-fade-in">
             <CalendarDays className="w-12 h-12 text-surface-300 mx-auto mb-3" />
             <p className="text-sm font-semibold text-slate-600">
