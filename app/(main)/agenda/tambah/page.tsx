@@ -85,9 +85,9 @@ export default function TambahAgendaPage() {
 
     if (!picked.type.startsWith("image/")) {
       setFile(picked);
-      if (picked.size > 5 * 1024 * 1024) {
+      if (picked.size > 2 * 1024 * 1024) {
         setFileNote(
-          `Ukuran ${formatBytes(picked.size)}. Untuk hemat storage, disarankan kompres PDF sebelum upload.`
+          `Ukuran ${formatBytes(picked.size)}. Untuk hemat kuota, disarankan kompres PDF sebelum unggah.`
         );
       }
       return;
@@ -96,11 +96,12 @@ export default function TambahAgendaPage() {
     setProcessingFile(true);
     try {
       const compressed = await compressImageFile(picked, {
-        maxWidth: 1920,
-        maxHeight: 1920,
-        quality: 0.8,
-        minBytes: 220 * 1024,
-        outputType: "image/jpeg",
+        maxWidth: 1440,
+        maxHeight: 1440,
+        quality: 0.72,
+        minBytes: 30 * 1024,
+        targetMaxBytes: 260 * 1024,
+        outputType: "image/webp",
         forceOutputType: true,
       });
 
@@ -152,20 +153,7 @@ export default function TambahAgendaPage() {
     let fileUrl: string | null = null;
 
     if (file) {
-      let uploadFile = file;
-
-      if (uploadFile.type.startsWith("image/")) {
-        const optimized = await compressImageFile(uploadFile, {
-          maxWidth: 1920,
-          maxHeight: 1920,
-          quality: 0.8,
-          minBytes: 220 * 1024,
-          outputType: "image/jpeg",
-          forceOutputType: true,
-        });
-        uploadFile = optimized.file;
-      }
-
+      const uploadFile = file;
       const ext = uploadFile.name.split(".").pop()?.toLowerCase() || "bin";
       const safeExt = ext.replace(/[^a-z0-9]/g, "") || "bin";
       const path = `${user.id}/${Date.now()}.${safeExt}`;

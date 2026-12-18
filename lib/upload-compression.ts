@@ -10,6 +10,7 @@ interface CompressImageOptions {
   maxHeight?: number;
   quality?: number;
   minBytes?: number;
+  targetMaxBytes?: number;
   outputType?: "image/webp" | "image/jpeg" | "image/png";
   forceOutputType?: boolean;
 }
@@ -56,10 +57,11 @@ export async function compressImageFile(
   options: CompressImageOptions = {}
 ): Promise<CompressionResult> {
   const defaults = {
-    maxWidth: 1920,
-    maxHeight: 1920,
-    quality: 0.78,
-    minBytes: 220 * KB,
+    maxWidth: 1440,
+    maxHeight: 1440,
+    quality: 0.72,
+    minBytes: 30 * KB,
+    targetMaxBytes: 280 * KB,
     outputType: "image/webp" as const,
     forceOutputType: false,
   };
@@ -104,7 +106,21 @@ export async function compressImageFile(
   bitmap.close();
 
   const outputType = config.outputType;
-  const blob = await canvasToBlob(canvas, outputType, config.quality);
+  let blob = await canvasToBlob(canvas, outputType, config.quality);
+
+  if (blob && blob.size > config.targetMaxBytes && config.quality > 0.58) {
+    const secondPass = await canvasToBlob(canvas, outputType, 0.58);
+    if (secondPass && secondPass.size < blob.size) {
+      blob = secondPass;
+    }
+  }
+
+  if (blob && blob.size > config.targetMaxBytes * 1.25) {
+    const thirdPass = await canvasToBlob(canvas, outputType, 0.46);
+    if (thirdPass && thirdPass.size < blob.size) {
+      blob = thirdPass;
+    }
+  }
 
   if (!blob) {
     return { file, originalBytes, finalBytes: file.size, compressed: false };

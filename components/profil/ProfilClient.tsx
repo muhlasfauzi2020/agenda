@@ -110,11 +110,12 @@ export default function ProfilClient({ userId, profile, email }: Props) {
 
     try {
       const optimized = await compressImageFile(picked, {
-        maxWidth: 1200,
-        maxHeight: 1200,
-        quality: 0.82,
-        minBytes: 120 * 1024,
-        outputType: "image/jpeg",
+        maxWidth: 512,
+        maxHeight: 512,
+        quality: 0.75,
+        minBytes: 20 * 1024,
+        targetMaxBytes: 100 * 1024,
+        outputType: "image/webp",
         forceOutputType: true,
       });
 

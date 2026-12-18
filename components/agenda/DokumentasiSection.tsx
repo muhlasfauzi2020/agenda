@@ -36,12 +36,15 @@ export default function DokumentasiSection({
       for (let i = 0; i < files.length; i += 1) {
         const sourceFile = files[i];
 
-        setUploadStatus(`Memproses foto ${i + 1}/${files.length}...`);
+        setUploadStatus(`Mengompres foto ${i + 1}/${files.length}...`);
         const compressed = await compressImageFile(sourceFile, {
-          maxWidth: 1600,
-          maxHeight: 1600,
-          quality: 0.74,
-          minBytes: 180 * 1024,
+          maxWidth: 1440,
+          maxHeight: 1440,
+          quality: 0.72,
+          minBytes: 30 * 1024,
+          targetMaxBytes: 250 * 1024,
+          outputType: "image/webp",
+          forceOutputType: true,
         });
 
         const uploadFile = compressed.file;
