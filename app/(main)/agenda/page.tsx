@@ -83,18 +83,18 @@ export default async function AgendaPage({
       <div className="px-4 md:px-6 pt-4 md:pt-5 space-y-4">
         <AgendaFilters />
 
-        <div className="flex flex-wrap items-center justify-end gap-2 animate-fade-in">
-          <Link href={printHref} className="btn-secondary text-xs" target="_blank" rel="noopener noreferrer">
-            <Printer className="w-3.5 h-3.5" />
-            Print / PDF
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center sm:justify-end gap-2 animate-fade-in">
+          <Link href={printHref} className="btn-secondary text-[11px] sm:text-xs px-2 sm:px-4" target="_blank" rel="noopener noreferrer">
+            <Printer className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Print / PDF</span>
           </Link>
-          <a href={csvHref} className="btn-secondary text-xs" download>
-            <Download className="w-3.5 h-3.5" />
-            Export CSV
+          <a href={csvHref} className="btn-secondary text-[11px] sm:text-xs px-2 sm:px-4" download>
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">CSV</span>
           </a>
-          <a href={excelHref} className="btn-secondary text-xs" download>
-            <Download className="w-3.5 h-3.5" />
-            Export Excel
+          <a href={excelHref} className="btn-secondary text-[11px] sm:text-xs px-2 sm:px-4" download>
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Excel</span>
           </a>
         </div>
 

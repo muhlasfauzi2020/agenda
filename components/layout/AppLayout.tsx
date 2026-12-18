@@ -128,7 +128,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </aside>
 
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-screen min-w-0 flex-col">
           {logoutError && (
             <div className="mx-auto mt-4 w-full max-w-[1100px] px-4 lg:px-0">
               <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
@@ -143,8 +143,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-surface-100 shadow-[0_-4px_16px_-4px_rgba(0,0,0,0.08)] lg:hidden">
-        <div className="max-w-lg mx-auto flex items-center justify-around h-[4.5rem]">
+      <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-surface-100 shadow-[0_-4px_16px_-4px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="max-w-lg mx-auto flex items-center justify-around h-[4.25rem] sm:h-[4.5rem] px-1">
           {NAV_ITEMS.map(({ href, icon: Icon, label, isAction }) => {
             const isActive = isAction
               ? false
@@ -154,11 +154,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
             if (isAction) {
               return (
-                <Link key={href} href={href} className="flex flex-col items-center -mt-5 group">
-                  <div className="w-14 h-14 bg-primary-500 rounded-2xl flex items-center justify-center shadow-float group-active:scale-95 transition-transform duration-150">
-                    <Icon className="w-6 h-6 text-white" />
+                <Link key={href} href={href} className="flex flex-col items-center -mt-4 sm:-mt-5 group shrink-0">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary-500 rounded-2xl flex items-center justify-center shadow-float group-active:scale-95 transition-transform duration-150">
+                    <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-                  <span className="text-[10px] font-semibold text-primary-600 mt-1">{label}</span>
+                  <span className="text-[10px] font-semibold text-primary-600 mt-0.5 sm:mt-1">{label}</span>
                 </Link>
               );
             }
@@ -168,19 +168,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 className={cn(
-                  "flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition-all duration-150",
+                  "flex flex-col items-center gap-0.5 sm:gap-1 px-1.5 sm:px-3 py-1 rounded-xl transition-all duration-150 min-w-0",
                   isActive ? "text-primary-600" : "text-slate-400 hover:text-slate-600"
                 )}
               >
                 <div
                   className={cn(
-                    "w-9 h-9 flex items-center justify-center rounded-xl transition-all duration-150",
+                    "w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl transition-all duration-150",
                     isActive ? "bg-primary-50" : ""
                   )}
                 >
-                  <Icon className={cn("w-5 h-5", isActive && "text-primary-600")} />
+                  <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
                 </div>
-                <span className={cn("text-[10px] font-semibold", isActive ? "text-primary-600" : "text-slate-400")}>
+                <span className={cn("text-[10px] font-semibold truncate", isActive ? "text-primary-600" : "text-slate-400")}>
                   {label}
                 </span>
               </Link>
@@ -191,13 +191,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={handleLogoutRequest}
             disabled={isLogoutBusy}
-            className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-red-500 disabled:opacity-60"
+            className="flex flex-col items-center gap-0.5 sm:gap-1 px-1.5 sm:px-3 py-1 rounded-xl text-red-500 disabled:opacity-60 min-w-0"
           >
-            <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-50">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-red-50">
               {isLogoutBusy ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-[18px] h-[18px] sm:w-5 sm:h-5 animate-spin" />
               ) : (
-                <LogOut className="w-5 h-5" />
+                <LogOut className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
               )}
             </div>
             <span className="text-[10px] font-semibold">Keluar</span>

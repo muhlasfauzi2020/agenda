@@ -8,7 +8,7 @@
   }
 
   body {
-    @apply min-h-screen bg-gradient-to-b from-[#e8fbf9] via-[#f4fdfc] to-white text-slate-700 font-sans;
+    @apply min-h-screen overflow-x-clip bg-gradient-to-b from-[#e8fbf9] via-[#f4fdfc] to-white text-slate-700 font-sans;
   }
 }
 

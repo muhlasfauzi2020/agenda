@@ -65,13 +65,13 @@ export default function RekapClient({
     <div className="px-4 md:px-6 pt-4 md:pt-5 space-y-4">
       <div className="card animate-slide-up">
         <p className="section-title">Rentang Waktu</p>
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide md:flex-wrap md:overflow-visible md:pb-0">
           {FILTERS.map((item) => (
             <button
               key={item.value}
               onClick={() => updateFilter(item.value)}
               className={cn(
-                "text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors",
+                "flex-shrink-0 whitespace-nowrap text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors",
                 filter === item.value
                   ? "bg-primary-500 text-white border-primary-500"
                   : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
