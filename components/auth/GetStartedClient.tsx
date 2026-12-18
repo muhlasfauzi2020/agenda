@@ -158,8 +158,8 @@ export default function GetStartedClient() {
                 </h1>
 
                 <p className="text-xs sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                  Aplikasi ini dirancang untuk kepala sekolah mencatat jadwal
-                  rapat dan mendokumentasikan kegiatan, hingga mencetak rekap
+                  Aplikasi ini dirancang untuk mengelola dan mencatat jadwal
+                  rapat serta mendokumentasikan kegiatan, hingga mencetak rekap
                   laporan secara cepat dan terstruktur.
                 </p>
 
