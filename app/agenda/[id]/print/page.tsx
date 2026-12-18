@@ -169,7 +169,7 @@ export default async function AgendaDetailPrintPage({
         {ag.catatan_lain && (
           <section className="space-y-1">
             <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-              Catatan Lain (Pakaian / Lainnya)
+              Catatan Tambahan Kegiatan
             </h2>
             <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
               {ag.catatan_lain}
@@ -179,7 +179,7 @@ export default async function AgendaDetailPrintPage({
 
         <section className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-            Catatan &amp; Hasil Rapat
+            Catatan Setelah Kegiatan
           </h2>
           <div className="border border-slate-300 rounded p-3 text-xs space-y-2.5">
             <div>

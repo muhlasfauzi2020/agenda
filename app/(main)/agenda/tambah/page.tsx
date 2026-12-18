@@ -331,7 +331,7 @@ export default function TambahAgendaPage() {
           </div>
 
           <div>
-            <label className="label">Catatan Lain (Pakaian / Perlengkapan / Lainnya)</label>
+            <label className="label">Catatan Tambahan Kegiatan</label>
             <textarea
               className="input min-h-[70px] resize-none"
               placeholder="Contoh: Pakaian batik/korpri, membawa berkas rapat, dll."

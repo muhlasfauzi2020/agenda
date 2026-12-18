@@ -136,7 +136,7 @@ export default async function AgendaDetailPage({
               {ag.catatan_lain && (
                 <div className="pt-2 border-t border-surface-100">
                   <p className="text-xs font-semibold text-slate-500 mb-1">
-                    Catatan Lain (Pakaian / Lainnya)
+                    Catatan Tambahan Kegiatan
                   </p>
                   <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
                     {ag.catatan_lain}
