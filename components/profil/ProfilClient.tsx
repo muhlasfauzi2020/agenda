@@ -281,7 +281,7 @@ export default function ProfilClient({ userId, profile, email }: Props) {
             </div>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Aplikasi Digital Efektif Untuk Data Kegiatanku. Dirancang khusus untuk mendukung produktivitas Kepala Sekolah.
+            Aplikasi Agenda Kegiatan Digital. Dirancang khusus untuk mendukung produktivitas Kepala Sekolah.
           </p>
         </div>
       </div>
