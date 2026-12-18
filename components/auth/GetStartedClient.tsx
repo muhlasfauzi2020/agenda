@@ -152,7 +152,7 @@ export default function GetStartedClient() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
               {/* Left Copy */}
               <div className="lg:col-span-6 space-y-3 sm:space-y-5">
-                <h1 className="font-display text-[1.6rem] sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.18] tracking-tight">
+                <h1 className="font-display text-[1.6rem] sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.36] sm:leading-[1.3]">
                   Kelola Kegiatan, Undangan dan Catatan dalam{" "}
                   <span className="text-primary-600">AGENDAKU</span>
                 </h1>
