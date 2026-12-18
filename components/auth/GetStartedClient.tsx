@@ -126,7 +126,7 @@ export default function GetStartedClient() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Image
-              src="/brand-agendaku.svg"
+              src="/logo-agendaku.png"
               alt="Logo AGENDAKU"
               width={40}
               height={40}

@@ -69,7 +69,7 @@ export default function LoginPageClient() {
         <div className="text-center mb-6">
           <div className="mx-auto mb-3 w-fit">
             <Image
-              src="/brand-agendaku.svg"
+              src="/logo-agendaku.png"
               alt="Logo AGENDAKU"
               width={56}
               height={56}
