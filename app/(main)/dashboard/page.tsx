@@ -57,7 +57,7 @@ export default async function DashboardPage() {
       .single(),
     supabase
       .from("agenda")
-      .select("*")
+      .select("id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, status")
       .eq("user_id", user.id)
       .gte("tanggal_mulai", awalHari)
       .lte("tanggal_mulai", akhirHari)
@@ -83,7 +83,7 @@ export default async function DashboardPage() {
       .lte("tanggal_mulai", akhirBulan),
     supabase
       .from("tindak_lanjut")
-      .select("*, agenda(judul)")
+      .select("id, deskripsi, deadline, agenda(judul)")
       .eq("status", "pending")
       .lt("deadline", sekarangIso)
       .order("deadline"),

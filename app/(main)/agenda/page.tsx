@@ -42,7 +42,11 @@ export default async function AgendaPage({
   const sort: SortAgenda = params.sort ?? "tanggal_desc";
   const isCalendarView = params.view === "kalender";
 
-  let query = supabase.from("agenda").select("*").eq("user_id", user.id);
+  let query = supabase
+    .from("agenda")
+    .select("id, user_id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, status")
+    .eq("user_id", user.id)
+    .limit(200);
 
   if (kategori && kategori !== "semua") query = query.eq("kategori", kategori);
   if (status && status !== "semua") query = query.eq("status", status);

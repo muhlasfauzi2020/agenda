@@ -28,7 +28,16 @@ export async function updateSession(request: NextRequest) {
       },
     });
 
-    await supabase.auth.getUser();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    const expiresAtMs = session?.expires_at ? session.expires_at * 1000 : 0;
+    const needsRefresh = Boolean(session) && expiresAtMs - Date.now() < 5 * 60 * 1000;
+
+    if (needsRefresh) {
+      await supabase.auth.getUser();
+    }
   } catch (error) {
     console.error("[middleware] updateSession failed:", error);
   }
