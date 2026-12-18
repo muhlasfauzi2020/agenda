@@ -140,10 +140,11 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   }
 
   return (
-    <div className="px-4 md:px-6 pt-4 md:pt-5 pb-8 space-y-4">
-      <div className="card flex flex-col items-center py-6">
-          <div className="relative w-20 h-20 rounded-3xl overflow-hidden mb-3 shadow-float bg-gradient-to-br from-primary-400 to-primary-600">
-            <span className="absolute inset-0 flex items-center justify-center text-3xl font-display font-bold text-white">
+    <div className="px-4 md:px-6 pt-3 md:pt-4 pb-6 lg:grid lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start gap-4 space-y-3 lg:space-y-0">
+      <div className="card p-3.5 sm:p-5 flex flex-row lg:flex-col items-center gap-3.5 lg:gap-0 lg:py-5">
+        <div className="flex flex-col items-center shrink-0">
+          <div className="relative w-14 h-14 lg:w-20 lg:h-20 rounded-2xl lg:rounded-3xl overflow-hidden lg:mb-2 shadow-float bg-gradient-to-br from-primary-400 to-primary-600">
+            <span className="absolute inset-0 flex items-center justify-center text-xl lg:text-3xl font-display font-bold text-white">
               {(name || email || "A").charAt(0).toUpperCase()}
             </span>
             {avatarVisible && (
@@ -170,30 +171,33 @@ export default function ProfilClient({ userId, profile, email }: Props) {
             type="button"
             onClick={() => avatarInputRef.current?.click()}
             disabled={uploadingAvatar || saving}
-            className="btn-ghost text-xs text-primary-600 -mt-1 mb-2 disabled:opacity-60"
+            className="btn-ghost text-[11px] lg:text-xs text-primary-600 px-2 py-1 mt-0.5 lg:mb-1 disabled:opacity-60"
           >
-            {uploadingAvatar ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
-            {uploadingAvatar ? "Mengunggah foto..." : "Upload foto"}
+            {uploadingAvatar ? <Loader2 className="w-3 h-3 animate-spin" /> : <Camera className="w-3 h-3" />}
+            {uploadingAvatar ? "Unggah..." : "Ubah foto"}
           </button>
+        </div>
 
-          <h2 className="font-display font-bold text-lg text-slate-800 text-center">{name || "-"}</h2>
-          <p className="text-sm text-slate-500 mt-0.5 text-center">{email}</p>
-          <div className="flex items-center gap-1.5 mt-2 bg-primary-50 text-primary-700 px-3 py-1 rounded-full">
-            <Shield className="w-3.5 h-3.5" />
-            <span className="text-xs font-semibold">Admin (Kepala Sekolah)</span>
+        <div className="min-w-0 flex-1 lg:w-full lg:text-center">
+          <h2 className="font-display font-bold text-base lg:text-lg text-slate-800 truncate">{name || "-"}</h2>
+          <p className="text-xs lg:text-sm text-slate-500 truncate">{email}</p>
+          <div className="inline-flex items-center gap-1.5 mt-1.5 bg-primary-50 text-primary-700 px-2.5 py-0.5 rounded-full">
+            <Shield className="w-3 h-3" />
+            <span className="text-[11px] font-semibold">Admin (Kepala Sekolah)</span>
           </div>
 
-          <div className="mt-3 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="mt-3 hidden lg:grid w-full grid-cols-1 gap-2 text-left">
             <InfoPill icon={<BriefcaseBusiness className="w-3.5 h-3.5" />} value={jabatan || "Jabatan belum diisi"} />
             <InfoPill icon={<School className="w-3.5 h-3.5" />} value={namaSekolah || "Nama sekolah belum diisi"} />
             <InfoPill icon={<IdCard className="w-3.5 h-3.5" />} value={nip || "NIP belum diisi"} />
           </div>
         </div>
+      </div>
 
-        <div className="card space-y-3 animate-slide-up animate-stagger-1">
-          <p className="section-title">Edit Profil</p>
+      <div className="card p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+        <p className="section-title mb-1">Edit Profil</p>
 
-          <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
             <div>
               <label className="label">Nama Lengkap</label>
               <div className="relative">

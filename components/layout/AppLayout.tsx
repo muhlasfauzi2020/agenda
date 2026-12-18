@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -11,6 +11,8 @@ import {
   UserCircle,
   LogOut,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
@@ -23,12 +25,37 @@ const NAV_ITEMS = [
   { href: "/profil", icon: UserCircle, label: "Profil" },
 ];
 
+const SIDEBAR_STORAGE_KEY = "agendaku_sidebar_collapsed";
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
   const actionItem = NAV_ITEMS.find((item) => item.isAction);
   const isLogoutBusy = loggingOut;
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1") {
+        setCollapsed(true);
+      }
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+  }, []);
+
+  function toggleSidebar() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Abaikan jika localStorage tidak tersedia
+      }
+      return next;
+    });
+  }
 
   async function handleLogoutRequest() {
     if (loggingOut) return;
@@ -51,15 +78,47 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <div className="mx-auto w-full max-w-[1520px] lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[292px_minmax(0,1fr)] xl:gap-8 xl:px-8">
-        <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
-          <div className="card bg-gradient-to-br from-primary-600 to-primary-500 text-white border-0 mt-5">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-primary-100">Aplikasi Pribadi</p>
-            <h1 className="font-display text-2xl font-bold mt-1">AGENDAKU</h1>
-            <p className="text-sm text-primary-100 mt-1">Dengan Agenda Kegiatan Terdata</p>
+      <div
+        className={cn(
+          "mx-auto w-full max-w-[1520px] lg:grid lg:gap-5 lg:px-5 xl:gap-6 xl:px-6",
+          collapsed
+            ? "lg:grid-cols-[72px_minmax(0,1fr)]"
+            : "lg:grid-cols-[224px_minmax(0,1fr)]"
+        )}
+      >
+        <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)]">
+          <div
+            className={cn(
+              "rounded-2xl bg-gradient-to-br from-primary-600 to-primary-500 text-white shadow-card flex items-center",
+              collapsed ? "justify-center p-2.5" : "justify-between px-3.5 py-3"
+            )}
+          >
+            {!collapsed && (
+              <div className="min-w-0">
+                <h1 className="font-display text-base font-bold leading-tight tracking-wide">
+                  AGENDAKU
+                </h1>
+                <p className="text-[11px] text-primary-100 truncate">
+                  Agenda Kepala Sekolah
+                </p>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              title={collapsed ? "Buka sidebar" : "Tutup sidebar"}
+              aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
+              className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors shrink-0"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
           </div>
 
-          <nav className="card mt-4 p-2 space-y-1.5 flex-1">
+          <nav className="card mt-3 p-1.5 space-y-1 flex-1">
             {NAV_ITEMS.filter((item) => !item.isAction).map(({ href, icon: Icon, label }) => {
               const isActive = href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
 
@@ -67,24 +126,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={href}
                   href={href}
+                  title={collapsed ? label : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                    "flex items-center rounded-xl py-2 text-sm font-semibold transition-colors",
+                    collapsed ? "justify-center px-2" : "gap-2.5 px-3",
                     isActive
                       ? "bg-primary-50 text-primary-700"
                       : "text-slate-500 hover:bg-surface-50 hover:text-slate-700"
                   )}
                 >
-                  <Icon className="w-4 h-4" />
-                  {label}
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {!collapsed && <span className="truncate">{label}</span>}
                 </Link>
               );
             })}
           </nav>
 
           {actionItem && (
-            <Link href={actionItem.href} className="btn-primary mt-4 w-full justify-center py-3">
-              <PlusCircle className="w-4 h-4" />
-              {actionItem.label}
+            <Link
+              href={actionItem.href}
+              title={collapsed ? actionItem.label : undefined}
+              className={cn(
+                "btn-primary mt-3 w-full justify-center py-2.5 text-sm",
+                collapsed && "px-0"
+              )}
+            >
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              {!collapsed && <span>{actionItem.label}</span>}
             </Link>
           )}
 
@@ -92,14 +160,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={handleLogoutRequest}
             disabled={isLogoutBusy}
-            className="btn-secondary mt-3 mb-5 w-full justify-center py-3 text-red-600 border-red-100 hover:bg-red-50"
+            title={collapsed ? "Keluar" : undefined}
+            className={cn(
+              "btn-secondary mt-2 mb-4 w-full justify-center py-2.5 text-sm text-red-600 border-red-100 hover:bg-red-50",
+              collapsed && "px-0"
+            )}
           >
             {isLogoutBusy ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
             ) : (
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 shrink-0" />
             )}
-            {loggingOut ? "Keluar..." : "Keluar"}
+            {!collapsed && <span>{loggingOut ? "Keluar..." : "Keluar"}</span>}
           </button>
         </aside>
 
@@ -112,7 +184,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          <main className="flex-1 w-full max-w-[1100px] mx-auto pb-24 lg:pb-10 lg:pt-6 xl:max-w-[1180px]">
+          <main
+            className={cn(
+              "flex-1 w-full mx-auto pb-24 lg:pb-10 lg:pt-5",
+              collapsed ? "max-w-[1280px]" : "max-w-[1160px]"
+            )}
+          >
             {children}
           </main>
         </div>
