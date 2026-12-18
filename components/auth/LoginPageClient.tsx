@@ -16,6 +16,10 @@ export default function LoginPageClient() {
     e.preventDefault();
     setError("");
 
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
     const cleanIdentifier = identifier.trim();
 
     if (!cleanIdentifier || !password.trim()) {
@@ -53,6 +57,11 @@ export default function LoginPageClient() {
         );
         return;
       }
+
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 80));
 
       // Gunakan hard navigation agar cookie auth sudah terbaca server dan mencegah flicker loop.
       window.location.replace("/dashboard");
