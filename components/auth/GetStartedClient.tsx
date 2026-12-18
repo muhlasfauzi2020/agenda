@@ -142,22 +142,6 @@ export default function GetStartedClient() {
               </span>
             </div>
           </Link>
-
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <a
-              href="#fitur"
-              className="hidden sm:inline-flex text-sm font-medium text-slate-600 hover:text-primary-600 px-3 py-2 rounded-xl"
-            >
-              Fitur
-            </a>
-            <Link
-              href="/auth/login"
-              className="btn-primary text-xs sm:text-sm px-3.5 sm:px-4 py-2"
-            >
-              Masuk
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </Link>
-          </div>
         </div>
       </header>
 
