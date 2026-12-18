@@ -107,7 +107,7 @@ export default async function AgendaPage({
         <AgendaFilters />
 
         <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center sm:justify-end gap-2 animate-fade-in">
-          <Link href={printHref} className="btn-secondary text-[11px] sm:text-xs px-2 sm:px-4" target="_blank" rel="noopener noreferrer">
+          <Link href={printHref} className="btn-secondary text-[11px] sm:text-xs px-2 sm:px-4">
             <Printer className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">Print / PDF</span>
           </Link>

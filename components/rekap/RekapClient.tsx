@@ -88,8 +88,6 @@ export default function RekapClient({
           <p className="section-title mb-0">Rentang Waktu</p>
           <Link
             href={printHref}
-            target="_blank"
-            rel="noopener noreferrer"
             className="btn-secondary text-xs py-1.5 px-3"
           >
             <Printer className="w-3.5 h-3.5" />

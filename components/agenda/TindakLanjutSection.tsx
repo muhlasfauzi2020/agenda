@@ -189,7 +189,7 @@ export default function TindakLanjutSection({
               )}
 
               {item.foto_url && (
-                <a href={item.foto_url} target="_blank" rel="noreferrer" className="block w-fit">
+                <a href={item.foto_url} download className="block w-fit">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.foto_url}

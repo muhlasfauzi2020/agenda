@@ -75,8 +75,6 @@ export default async function AgendaDetailPage({
         <div className="flex items-center gap-1">
           <Link
             href={`/agenda/${id}/print?autoprint=1`}
-            target="_blank"
-            rel="noopener noreferrer"
             className="btn-ghost text-slate-600 text-xs font-semibold px-2.5 py-1.5 inline-flex items-center gap-1"
           >
             <Printer className="w-3.5 h-3.5" />
@@ -166,8 +164,7 @@ export default async function AgendaDetailPage({
                     {ag.file_undangan && (
                       <a
                         href={ag.file_undangan}
-                        target="_blank"
-                        rel="noreferrer"
+                        download
                         className="inline-flex items-center gap-1.5 text-xs text-primary-600 font-semibold hover:underline"
                       >
                         <Paperclip className="w-3.5 h-3.5" />
@@ -177,7 +174,7 @@ export default async function AgendaDetailPage({
                   </div>
 
                   {ag.file_undangan && isInvitationImage && (
-                    <a href={ag.file_undangan} target="_blank" rel="noreferrer" className="block">
+                    <a href={ag.file_undangan} download className="block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={ag.file_undangan}
