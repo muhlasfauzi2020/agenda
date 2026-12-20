@@ -70,7 +70,7 @@ npm install
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable-or-anon-key>
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
 3. Siapkan database Supabase:
@@ -93,4 +93,4 @@ npm run typecheck
 npm run build
 ```
 
-- Di **Vercel**, pastikan **Framework Preset** diset ke **Next.js** dan tambahkan `NEXT_PUBLIC_SUPABASE_URL` serta `NEXT_PUBLIC_SUPABASE_ANON_KEY` sebagai Environment Variables standar (bukan *Sensitive*).
+- Di **Vercel**, pastikan **Framework Preset** diset ke **Next.js** dan tambahkan `NEXT_PUBLIC_SUPABASE_URL` serta `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sebagai Environment Variables standar (bukan *Sensitive*). Jika membutuhkan akses admin di sisi server, simpan `SUPABASE_SECRET_KEY` sebagai *Sensitive* (tanpa prefix `NEXT_PUBLIC_`).

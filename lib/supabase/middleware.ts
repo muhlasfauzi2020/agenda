@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-  if (!url || !anonKey) {
+  if (!url || !publishableKey) {
     return NextResponse.next({ request });
   }
 
@@ -14,7 +14,7 @@ export async function updateSession(request: NextRequest) {
   try {
     new URL(url);
 
-    const supabase = createServerClient(url, anonKey, {
+    const supabase = createServerClient(url, publishableKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
