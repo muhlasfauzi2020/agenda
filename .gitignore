@@ -1,19 +1,42 @@
-.next/
+# Dependencies
 node_modules/
-.env.local
-.env*.local
+
+# Next.js & Build
+.next/
+.next-dev/
+.next-prod/
+out/
+build/
 dist/
 coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Vercel & Supabase local/temp
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Debug & Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-
-*.tsbuildinfo
-
-.next-dev/
-.next-prod/
 *.log
 *.out.log
 *.err.log
-.vercel
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary prompt files
+prompt-*.txt
+jetski-prompt-*.txt
