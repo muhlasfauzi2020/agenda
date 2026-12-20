@@ -140,7 +140,11 @@ export async function GET(request: Request) {
   const sort = (url.searchParams.get("sort") as SortAgenda | null) ?? "tanggal_desc";
   const format = (url.searchParams.get("format") as ExportFormat | null) ?? "csv";
 
-  let query = supabase.from("agenda").select("*").eq("user_id", user.id);
+  let query = supabase
+    .from("agenda")
+    .select("id, judul, kategori, status, tanggal_mulai, tanggal_selesai, lokasi, deskripsi")
+    .eq("user_id", user.id)
+    .limit(1000);
 
   if (kategori && kategori !== "semua") query = query.eq("kategori", kategori);
   if (status && status !== "semua") query = query.eq("status", status);

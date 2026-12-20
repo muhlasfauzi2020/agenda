@@ -67,7 +67,8 @@ export default async function DashboardPage() {
       .select("id, deskripsi, deadline, agenda(judul)")
       .eq("status", "pending")
       .lt("deadline", sekarangIso)
-      .order("deadline"),
+      .order("deadline")
+      .limit(20),
     supabase
       .from("tindak_lanjut")
       .select("id", { count: "exact", head: true })

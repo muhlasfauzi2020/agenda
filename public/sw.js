@@ -1,8 +1,8 @@
-// AGENDAKU Service Worker v11
-const STATIC_CACHE = 'agendaku-static-v11';
+// AGENDAKU Service Worker v12
+const STATIC_CACHE = 'agendaku-static-v12';
 
 const PRECACHE_URLS = [
-  '/manifest.json',
+  '/logo-agendaku.png',
   '/icons/agendaku-192.png',
   '/icons/agendaku-512.png',
   '/icons/agendaku-maskable-192.png',
@@ -10,6 +10,8 @@ const PRECACHE_URLS = [
   '/icons/agendaku-monochrome-192.png',
   '/icons/agendaku-monochrome-512.png',
 ];
+
+const STATIC_ASSET_EXT_RE = /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|ttf|otf)$/i;
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
@@ -21,7 +23,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) =>
       cache.addAll(PRECACHE_URLS).catch(() => {
-        // Silently ignore precache failures
+        // Abaikan kegagalan precache parsial
       })
     )
   );
@@ -46,12 +48,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (request.method !== 'GET') return;
-  if (url.hostname.includes('supabase.co')) return;
+  if (url.origin !== self.location.origin) return;
 
-  // Never cache Next build chunks manually to avoid module mismatch after updates.
+  // Jangan intercept chunk build Next.js agar terhindar dari mismatch modul pasca deploy.
   if (url.pathname.startsWith('/_next/')) return;
 
-  if (request.mode === 'navigate') {
+  // Halaman HTML utama (termasuk di dalam iframe) & API: selalu network-first agar sinkron.
+  if (request.mode === 'navigate' || url.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(request).catch(
         () =>
@@ -67,7 +70,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/icons/') || url.pathname === '/manifest.json') {
+  // Manifest PWA: stale-while-revalidate agar pembaruan konfigurasi PWA cepat tersinkron.
+  if (url.pathname === '/manifest.json') {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const networkFetch = fetch(request)
+            .then((response) => {
+              if (response.ok) cache.put(request, response.clone());
+              return response;
+            })
+            .catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  // Aset statis (ikon, logo, font): cache-first untuk hemat bandwidth.
+  if (url.pathname.startsWith('/icons/') || STATIC_ASSET_EXT_RE.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;

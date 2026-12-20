@@ -48,7 +48,13 @@ export default async function AgendaPrintPage({
   const sort: SortAgenda = params.sort ?? "tanggal_desc";
 
   let bulanLabel: string | null = null;
-  let query = supabase.from("agenda").select("*").eq("user_id", user.id);
+  let query = supabase
+    .from("agenda")
+    .select(
+      "id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, status, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat"
+    )
+    .eq("user_id", user.id)
+    .limit(500);
 
   if (bulan && /^\d{4}-\d{2}$/.test(bulan)) {
     const [year, month] = bulan.split("-").map(Number);

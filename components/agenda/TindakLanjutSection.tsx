@@ -42,11 +42,11 @@ export default function TindakLanjutSection({
     setProcessingPhoto(true);
     try {
       const compressed = await compressImageFile(picked, {
-        maxWidth: 1440,
-        maxHeight: 1440,
+        maxWidth: 960,
+        maxHeight: 960,
         quality: 0.72,
         minBytes: 30 * 1024,
-        targetMaxBytes: 250 * 1024,
+        targetMaxBytes: 220 * 1024,
         outputType: "image/webp",
         forceOutputType: true,
       });
@@ -69,12 +69,16 @@ export default function TindakLanjutSection({
     if (fotoFile) {
       const ext = fotoFile.name.split(".").pop()?.toLowerCase() || "webp";
       const safeExt = ext.replace(/[^a-z0-9]/g, "") || "webp";
-      const path = `${agendaId}/tindak-lanjut-${Date.now()}.${safeExt}`;
+      const uniqueId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : String(Date.now());
+      const path = `${agendaId}/tindak-lanjut-${uniqueId}.${safeExt}`;
 
       const { data: uploaded, error: uploadErr } = await supabase.storage
         .from("dokumentasi")
         .upload(path, fotoFile, {
-          cacheControl: "3600",
+          cacheControl: "31536000",
           upsert: false,
           contentType: fotoFile.type || "image/webp",
         });
@@ -194,6 +198,8 @@ export default function TindakLanjutSection({
                   <img
                     src={item.foto_url}
                     alt="Foto tindak lanjut"
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-40 rounded-lg border border-surface-200 object-cover"
                   />
                 </a>

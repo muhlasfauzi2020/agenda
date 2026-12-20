@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { clearNonSensitiveCache } from "@/lib/client-cache";
 
 const NAV_ITEMS = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", mobileLabel: "Dashboard" },
@@ -75,6 +76,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
 
+      clearNonSensitiveCache();
       window.location.replace("/");
     } catch (error) {
       console.error("[logout] signOut failed:", error);

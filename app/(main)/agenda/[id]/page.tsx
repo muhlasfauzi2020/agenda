@@ -34,28 +34,37 @@ export default async function AgendaDetailPage({
   const user = await getAuthenticatedUser(supabase);
   if (!user) redirect("/auth/login");
 
-  const { data: agenda } = await supabase
-    .from("agenda")
-    .select("*")
-    .eq("id", id)
-    .eq("user_id", user.id)
-    .single();
+  const [
+    { data: agenda },
+    { data: catatan },
+    { data: tindakLanjut },
+    { data: dokumentasi },
+  ] = await Promise.all([
+    supabase
+      .from("agenda")
+      .select(
+        "id, user_id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat, file_undangan, status"
+      )
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single(),
+    supabase
+      .from("catatan")
+      .select("id, agenda_id, ringkasan, poin_penting, keputusan")
+      .eq("agenda_id", id)
+      .maybeSingle(),
+    supabase
+      .from("tindak_lanjut")
+      .select("id, agenda_id, deskripsi, deadline, status, foto_url")
+      .eq("agenda_id", id)
+      .order("created_at"),
+    supabase
+      .from("dokumentasi")
+      .select("id, agenda_id, file_url, caption")
+      .eq("agenda_id", id)
+      .order("created_at"),
+  ]);
   if (!agenda) notFound();
-
-  const [{ data: catatan }, { data: tindakLanjut }, { data: dokumentasi }] =
-    await Promise.all([
-      supabase.from("catatan").select("*").eq("agenda_id", id).maybeSingle(),
-      supabase
-        .from("tindak_lanjut")
-        .select("*")
-        .eq("agenda_id", id)
-        .order("created_at"),
-      supabase
-        .from("dokumentasi")
-        .select("*")
-        .eq("agenda_id", id)
-        .order("created_at"),
-    ]);
 
   const ag = agenda as Agenda;
   const isInvitationPdf = Boolean(ag.file_undangan?.toLowerCase().split("?")[0].endsWith(".pdf"));
@@ -179,6 +188,8 @@ export default async function AgendaDetailPage({
                       <img
                         src={ag.file_undangan}
                         alt="Preview Undangan"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full max-h-80 object-contain rounded-xl border border-surface-200 bg-surface-50"
                       />
                     </a>

@@ -38,11 +38,11 @@ export default function DokumentasiSection({
 
         setUploadStatus(`Mengompres foto ${i + 1}/${files.length}...`);
         const compressed = await compressImageFile(sourceFile, {
-          maxWidth: 1440,
-          maxHeight: 1440,
+          maxWidth: 960,
+          maxHeight: 960,
           quality: 0.72,
           minBytes: 30 * 1024,
-          targetMaxBytes: 250 * 1024,
+          targetMaxBytes: 220 * 1024,
           outputType: "image/webp",
           forceOutputType: true,
         });
@@ -50,12 +50,20 @@ export default function DokumentasiSection({
         const uploadFile = compressed.file;
         const ext = uploadFile.name.split(".").pop()?.toLowerCase() || "webp";
         const safeExt = ext.replace(/[^a-z0-9]/g, "") || "webp";
-        const path = `${agendaId}/${Date.now()}-${i}.${safeExt}`;
+        const uniqueId =
+          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `${Date.now()}-${i}`;
+        const path = `${agendaId}/${uniqueId}.${safeExt}`;
 
         setUploadStatus(`Mengunggah foto ${i + 1}/${files.length}...`);
         const { data, error } = await supabase.storage
           .from("dokumentasi")
-          .upload(path, uploadFile, { cacheControl: "3600", upsert: false });
+          .upload(path, uploadFile, {
+            cacheControl: "31536000",
+            upsert: false,
+            contentType: uploadFile.type || "image/webp",
+          });
 
         if (error || !data) {
           hasFailed = true;
@@ -114,6 +122,8 @@ export default function DokumentasiSection({
                 src={dok.file_url}
                 alt="dokumentasi"
                 fill
+                unoptimized
+                loading="lazy"
                 className="object-cover"
                 sizes="(max-width: 640px) 44vw, (max-width: 1024px) 28vw, 180px"
                 quality={70}

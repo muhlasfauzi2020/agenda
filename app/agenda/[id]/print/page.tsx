@@ -44,7 +44,9 @@ export default async function AgendaDetailPrintPage({
   ] = await Promise.all([
     supabase
       .from("agenda")
-      .select("*")
+      .select(
+        "id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, status, deskripsi, catatan_lain, nomor_undangan, tanggal_surat"
+      )
       .eq("id", id)
       .eq("user_id", user.id)
       .single(),
@@ -53,15 +55,19 @@ export default async function AgendaDetailPrintPage({
       .select("name, jabatan, nip, nama_sekolah")
       .eq("id", user.id)
       .maybeSingle(),
-    supabase.from("catatan").select("*").eq("agenda_id", id).maybeSingle(),
+    supabase
+      .from("catatan")
+      .select("id, ringkasan, poin_penting, keputusan")
+      .eq("agenda_id", id)
+      .maybeSingle(),
     supabase
       .from("tindak_lanjut")
-      .select("*")
+      .select("id, deskripsi, disposisi_ke, deadline, status, foto_url")
       .eq("agenda_id", id)
       .order("created_at"),
     supabase
       .from("dokumentasi")
-      .select("*")
+      .select("id, file_url")
       .eq("agenda_id", id)
       .order("created_at"),
   ]);

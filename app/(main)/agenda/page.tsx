@@ -12,8 +12,19 @@ import {
 } from "@/lib/utils";
 import { CalendarDays, MapPin, Clock, Download, Printer } from "lucide-react";
 import type { Agenda, KategoriAgenda, StatusAgenda } from "@/types";
+import dynamicImport from "next/dynamic";
 import AgendaFilters from "@/components/agenda/AgendaFilters";
-import AgendaCalendarView from "@/components/agenda/AgendaCalendarView";
+
+const AgendaCalendarView = dynamicImport(
+  () => import("@/components/agenda/AgendaCalendarView"),
+  {
+    loading: () => (
+      <div className="card py-12 text-center text-sm text-slate-500">
+        Memuat kalender...
+      </div>
+    ),
+  }
+);
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +37,10 @@ type SearchParams = {
   view?: string;
   dari?: string;
   sampai?: string;
+  page?: string;
 };
+
+const PAGE_SIZE = 50;
 
 export default async function AgendaPage({
   searchParams,
@@ -41,12 +55,21 @@ export default async function AgendaPage({
   const { kategori, status, q, dari, sampai } = params;
   const sort: SortAgenda = params.sort ?? "tanggal_desc";
   const isCalendarView = params.view === "kalender";
+  const parsedPage = Number.parseInt(params.page ?? "1", 10);
+  const currentPage = Number.isFinite(parsedPage) && parsedPage > 1 ? parsedPage : 1;
 
   let query = supabase
     .from("agenda")
     .select("id, user_id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, status")
-    .eq("user_id", user.id)
-    .limit(200);
+    .eq("user_id", user.id);
+
+  if (isCalendarView) {
+    query = query.limit(200);
+  } else {
+    const from = (currentPage - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE;
+    query = query.range(from, to);
+  }
 
   if (kategori && kategori !== "semua") query = query.eq("kategori", kategori);
   if (status && status !== "semua") query = query.eq("status", status);
@@ -70,7 +93,22 @@ export default async function AgendaPage({
   }
 
   const { data: agendaList } = await query;
-  const list = (agendaList ?? []) as Agenda[];
+  const rawList = (agendaList ?? []) as Agenda[];
+  const hasMore = !isCalendarView && rawList.length > PAGE_SIZE;
+  const list = isCalendarView ? rawList : rawList.slice(0, PAGE_SIZE);
+
+  function buildPageHref(targetPage: number) {
+    const pageParams = new URLSearchParams();
+    if (kategori && kategori !== "semua") pageParams.set("kategori", kategori);
+    if (status && status !== "semua") pageParams.set("status", status);
+    if (q) pageParams.set("q", q);
+    if (dari) pageParams.set("dari", dari);
+    if (sampai) pageParams.set("sampai", sampai);
+    if (sort && sort !== "tanggal_desc") pageParams.set("sort", sort);
+    if (targetPage > 1) pageParams.set("page", String(targetPage));
+    const qs = pageParams.toString();
+    return qs ? `/agenda?${qs}` : "/agenda";
+  }
   const hasActiveFilter =
     (kategori && kategori !== "semua") ||
     (status && status !== "semua") ||
@@ -258,6 +296,28 @@ export default async function AgendaPage({
                 </div>
               </div>
             </div>
+
+            {(currentPage > 1 || hasMore) && (
+              <div className="flex items-center justify-between gap-3 pb-6">
+                {currentPage > 1 ? (
+                  <Link href={buildPageHref(currentPage - 1)} className="btn-secondary text-xs">
+                    Sebelumnya
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                <span className="text-xs font-medium text-slate-500">
+                  Halaman {currentPage}
+                </span>
+                {hasMore ? (
+                  <Link href={buildPageHref(currentPage + 1)} className="btn-secondary text-xs">
+                    Berikutnya
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </div>
+            )}
           </>
         )}
       </div>

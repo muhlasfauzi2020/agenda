@@ -68,7 +68,8 @@ export default async function RekapPage({
     .eq('user_id', user.id)
     .gte('tanggal_mulai', formatISO(start))
     .lte('tanggal_mulai', formatISO(end))
-    .order('tanggal_mulai', { ascending: false });
+    .order('tanggal_mulai', { ascending: false })
+    .limit(500);
 
   const list = (agendaList ?? []) as Agenda[];
 

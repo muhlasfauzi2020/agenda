@@ -43,7 +43,9 @@ export default function EditAgendaPage() {
     const supabase = createClient();
     supabase
       .from("agenda")
-      .select("*")
+      .select(
+        "id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat, file_undangan"
+      )
       .eq("id", id)
       .single()
       .then(({ data }) => {

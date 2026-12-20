@@ -1,9 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import {
+  getDailyCache,
+  setDailyCache,
+  type NonSensitiveProfileCache,
+} from "@/lib/client-cache";
 import {
   User,
   Mail,
@@ -58,6 +63,27 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     .from("undangan")
     .getPublicUrl(`${userId}/profile-avatar`).data.publicUrl;
 
+  useEffect(() => {
+    const cacheKey = `profile_${userId}`;
+    if (profile) {
+      setDailyCache<NonSensitiveProfileCache>(cacheKey, {
+        name: profile.name ?? "",
+        jabatan: profile.jabatan ?? "",
+        nip: profile.nip ?? "",
+        namaSekolah: profile.nama_sekolah ?? "",
+      });
+      return;
+    }
+
+    const cached = getDailyCache<NonSensitiveProfileCache>(cacheKey);
+    if (cached) {
+      setName((prev) => prev || cached.name);
+      setJabatan((prev) => prev || cached.jabatan);
+      setNip((prev) => prev || cached.nip);
+      setNamaSekolah((prev) => prev || cached.namaSekolah);
+    }
+  }, [userId, profile]);
+
   async function handleSave() {
     const cleanName = name.trim();
     if (!cleanName) return;
@@ -82,6 +108,13 @@ export default function ProfilClient({ userId, profile, email }: Props) {
         setSaveError(error.message);
         return;
       }
+
+      setDailyCache<NonSensitiveProfileCache>(`profile_${userId}`, {
+        name: cleanName,
+        jabatan: jabatan.trim(),
+        nip: nip.trim(),
+        namaSekolah: namaSekolah.trim(),
+      });
 
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -123,9 +156,9 @@ export default function ProfilClient({ userId, profile, email }: Props) {
         `${userId}/profile-avatar`,
         optimized.file,
         {
-          cacheControl: "3600",
+          cacheControl: "31536000",
           upsert: true,
-          contentType: optimized.file.type || "image/jpeg",
+          contentType: optimized.file.type || "image/webp",
         }
       );
 
@@ -187,6 +220,7 @@ export default function ProfilClient({ userId, profile, email }: Props) {
                 alt="Foto profil"
                 fill
                 sizes="80px"
+                unoptimized
                 className="object-cover"
                 onError={() => setAvatarVisible(false)}
               />

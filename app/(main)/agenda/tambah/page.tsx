@@ -100,11 +100,11 @@ export default function TambahAgendaPage() {
     setProcessingFile(true);
     try {
       const compressed = await compressImageFile(picked, {
-        maxWidth: 1440,
-        maxHeight: 1440,
+        maxWidth: 1000,
+        maxHeight: 1000,
         quality: 0.72,
         minBytes: 30 * 1024,
-        targetMaxBytes: 260 * 1024,
+        targetMaxBytes: 240 * 1024,
         outputType: "image/webp",
         forceOutputType: true,
       });
@@ -160,11 +160,15 @@ export default function TambahAgendaPage() {
       const uploadFile = file;
       const ext = uploadFile.name.split(".").pop()?.toLowerCase() || "bin";
       const safeExt = ext.replace(/[^a-z0-9]/g, "") || "bin";
-      const path = `${user.id}/${Date.now()}.${safeExt}`;
+      const uniqueId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : String(Date.now());
+      const path = `${user.id}/${uniqueId}.${safeExt}`;
       const { data: uploaded, error: uploadErr } = await supabase.storage
         .from("undangan")
         .upload(path, uploadFile, {
-          cacheControl: "3600",
+          cacheControl: "31536000",
           upsert: false,
           contentType: uploadFile.type || "application/octet-stream",
         });
