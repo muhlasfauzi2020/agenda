@@ -9,13 +9,14 @@ import {
   formatTanggal,
   formatWaktu,
   KATEGORI_OPTIONS,
+  STATUS_LABELS,
   toIsoFromWibLocalInput,
   toWibLocalInput,
 } from "@/lib/utils";
 import { isNotulenHtmlEmpty, sanitizeNotulenHtml } from "@/lib/rich-text";
 import NotulenEditor from "@/components/agenda/NotulenEditor";
 import { findScheduleConflicts, type ScheduleConflict } from "@/lib/agenda-schedule";
-import type { Dokumentasi, KategoriAgenda } from "@/types";
+import type { Dokumentasi, KategoriAgenda, StatusAgenda } from "@/types";
 import DokumentasiSection from "@/components/agenda/DokumentasiSection";
 
 const KATEGORI_OPTS: { value: KategoriAgenda; label: string }[] = KATEGORI_OPTIONS;
@@ -32,7 +33,8 @@ export default function EditAgendaPage() {
   const [dokumentasi, setDokumentasi] = useState<Dokumentasi[]>([]);
   const [form, setForm] = useState({
     judul: "",
-    kategori: "kegiatan_sekolah" as KategoriAgenda,
+    kategori: "rapat_dinas" as KategoriAgenda,
+    status: "planned" as StatusAgenda,
     tanggal_mulai: "",
     tanggal_selesai: "",
     lokasi: "",
@@ -49,7 +51,7 @@ export default function EditAgendaPage() {
       supabase
         .from("agenda")
         .select(
-          "id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat, file_undangan"
+          "id, judul, kategori, status, tanggal_mulai, tanggal_selesai, lokasi, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat, file_undangan"
         )
         .eq("id", id)
         .single(),
@@ -63,6 +65,7 @@ export default function EditAgendaPage() {
         setForm({
           judul: data.judul,
           kategori: data.kategori,
+          status: (data.status as StatusAgenda) ?? "planned",
           tanggal_mulai: toWibLocalInput(data.tanggal_mulai),
           tanggal_selesai: toWibLocalInput(data.tanggal_selesai),
           lokasi: data.lokasi ?? "",
@@ -121,6 +124,7 @@ export default function EditAgendaPage() {
       .update({
         judul: form.judul.trim(),
         kategori: form.kategori,
+        status: form.status,
         tanggal_mulai: toIsoFromWibLocalInput(form.tanggal_mulai),
         tanggal_selesai: toIsoFromWibLocalInput(form.tanggal_selesai),
         lokasi: form.lokasi.trim() || null,
@@ -133,7 +137,13 @@ export default function EditAgendaPage() {
       .eq("id", id);
     setSaving(false);
     if (err) {
-      setError(err.message);
+      if (/invalid input value for enum agenda_category/i.test(err.message)) {
+        setError(
+          `Kategori "${form.kategori}" belum aktif di database Supabase. Jalankan file supabase/sql/006_add_agenda_categories.sql di Supabase SQL Editor lalu coba simpan kembali.`
+        );
+      } else {
+        setError(err.message);
+      }
       return;
     }
     router.push(`/agenda/${id}`);
@@ -251,19 +261,32 @@ export default function EditAgendaPage() {
               required
             />
           </div>
-          <div>
-            <label className="label">Kategori</label>
-            <select
-              className="input"
-              value={form.kategori}
-              onChange={(e) => set("kategori", e.target.value)}
-            >
-              {KATEGORI_OPTS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label">Kategori</label>
+              <select
+                className="input"
+                value={form.kategori}
+                onChange={(e) => set("kategori", e.target.value)}
+              >
+                {KATEGORI_OPTS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="label">Status</label>
+              <select
+                className="input"
+                value={form.status}
+                onChange={(e) => set("status", e.target.value)}
+              >
+                <option value="planned">{STATUS_LABELS.planned}</option>
+                <option value="completed">{STATUS_LABELS.completed}</option>
+              </select>
+            </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

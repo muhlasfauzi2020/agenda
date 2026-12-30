@@ -9,6 +9,7 @@ import {
   formatTanggal,
   formatWaktu,
   KATEGORI_OPTIONS,
+  STATUS_LABELS,
   toIsoFromWibLocalInput,
 } from "@/lib/utils";
 import { isNotulenHtmlEmpty, sanitizeNotulenHtml } from "@/lib/rich-text";
@@ -19,7 +20,7 @@ import {
   type RepeatMode,
   type ScheduleConflict,
 } from "@/lib/agenda-schedule";
-import type { KategoriAgenda } from "@/types";
+import type { KategoriAgenda, StatusAgenda } from "@/types";
 import {
   compressImageFile,
   compressionText,
@@ -54,6 +55,7 @@ export default function TambahAgendaPage() {
   const [form, setForm] = useState({
     judul: "",
     kategori: "rapat_dinas" as KategoriAgenda,
+    status: "planned" as StatusAgenda,
     tanggal_mulai: "",
     tanggal_selesai: "",
     lokasi: "",
@@ -259,7 +261,7 @@ export default function TambahAgendaPage() {
       nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
       tanggal_surat: form.ada_undangan ? form.tanggal_surat || null : null,
       file_undangan: form.ada_undangan ? fileUrl : null,
-      status: "planned",
+      status: form.status,
     }));
 
     const { data: insertedAgendas, error: insertErr } = await supabase
@@ -269,7 +271,13 @@ export default function TambahAgendaPage() {
 
     if (insertErr) {
       setLoading(false);
-      setError(insertErr.message);
+      if (/invalid input value for enum agenda_category/i.test(insertErr.message)) {
+        setError(
+          `Kategori "${form.kategori}" belum aktif di database Supabase. Jalankan file supabase/sql/006_add_agenda_categories.sql di Supabase SQL Editor lalu coba simpan kembali.`
+        );
+      } else {
+        setError(insertErr.message);
+      }
       return;
     }
 
@@ -461,21 +469,35 @@ export default function TambahAgendaPage() {
             />
           </div>
 
-          <div>
-            <label className="label">
-              Kategori <span className="text-red-400">*</span>
-            </label>
-            <select
-              className="input"
-              value={form.kategori}
-              onChange={(e) => set("kategori", e.target.value)}
-            >
-              {KATEGORI_OPTS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label">
+                Kategori <span className="text-red-400">*</span>
+              </label>
+              <select
+                className="input"
+                value={form.kategori}
+                onChange={(e) => set("kategori", e.target.value)}
+              >
+                {KATEGORI_OPTS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="label">Status</label>
+              <select
+                className="input"
+                value={form.status}
+                onChange={(e) => set("status", e.target.value)}
+              >
+                <option value="planned">{STATUS_LABELS.planned}</option>
+                <option value="completed">{STATUS_LABELS.completed}</option>
+              </select>
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
