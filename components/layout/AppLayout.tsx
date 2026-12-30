@@ -21,6 +21,7 @@ import {
   applyFavicon,
   DEFAULT_LOGO_PATH,
   getStoredLogoUrl,
+  LOGO_STORAGE_KEY,
   LOGO_UPDATED_EVENT,
 } from "@/lib/branding";
 
@@ -58,7 +59,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             setLogoUrl(data.url);
             applyFavicon(data.url);
             try {
-              window.localStorage.setItem("agendaku_custom_logo_url", data.url);
+              window.localStorage.setItem(LOGO_STORAGE_KEY, data.url);
             } catch {
               // ignore storage error
             }

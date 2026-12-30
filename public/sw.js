@@ -1,8 +1,8 @@
-// AGENDAKU Service Worker v13
-const STATIC_CACHE = 'agendaku-static-v13';
+// AGENDAKU Service Worker v14
+const STATIC_CACHE = 'agendaku-static-v14';
 
 const PRECACHE_URLS = [
-  '/logo-agendaku.png',
+  '/logo_agenda.png',
   '/icons/agendaku-192.png',
   '/icons/agendaku-512.png',
   '/icons/agendaku-maskable-192.png',

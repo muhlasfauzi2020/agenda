@@ -184,7 +184,8 @@ const runtimeRecoveryScript = `
 const faviconSyncScript = `
 (function () {
   try {
-    var logoUrl = localStorage.getItem("agendaku_custom_logo_url");
+    try { localStorage.removeItem("agendaku_custom_logo_url"); } catch (_) {}
+    var logoUrl = localStorage.getItem("agendaku_custom_logo_url_v2");
     if (!logoUrl || !logoUrl.trim()) return;
     logoUrl = logoUrl.trim();
     var head = document.head;
@@ -224,11 +225,11 @@ export const metadata: Metadata = {
   manifest: "/api/manifest",
   icons: {
     icon: [
-      { url: "/icons/agendaku-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/agendaku-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/agendaku-192.png?v=2", sizes: "192x192", type: "image/png" },
+      { url: "/icons/agendaku-512.png?v=2", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: ["/icons/agendaku-192.png"],
+    apple: [{ url: "/apple-icon.png?v=2", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/icons/agendaku-192.png?v=2"],
   },
 };
 

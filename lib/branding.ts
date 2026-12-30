@@ -1,6 +1,6 @@
-export const LOGO_STORAGE_KEY = "agendaku_custom_logo_url";
+export const LOGO_STORAGE_KEY = "agendaku_custom_logo_url_v2";
 export const LOGO_UPDATED_EVENT = "agendaku-logo-updated";
-export const DEFAULT_LOGO_PATH = "/logo-agendaku.png";
+export const DEFAULT_LOGO_PATH = "/logo_agenda.png";
 export const DEFAULT_FAVICON_PATH = "/icons/agendaku-192.png";
 export const DEFAULT_MANIFEST_PATH = "/manifest.json";
 
