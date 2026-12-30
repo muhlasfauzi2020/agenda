@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Plus, Check, Trash2, Loader2, AlertCircle, Camera, X } from "lucide-react";
@@ -18,16 +18,45 @@ export default function TindakLanjutSection({
   const router = useRouter();
   const supabase = createClient();
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
 
+  const [list, setList] = useState<TindakLanjut[]>(items);
   const [adding, setAdding] = useState(false);
   const [deskripsi, setDeskripsi] = useState("");
   const [deadline, setDeadline] = useState("");
   const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreviewUrl, setFotoPreviewUrl] = useState<string | null>(null);
   const [fotoNote, setFotoNote] = useState("");
   const [processingPhoto, setProcessingPhoto] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [actionId, setActionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setList(items);
+  }, [items]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  function updateFotoPreview(file: File | null) {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    if (!file) {
+      setFotoPreviewUrl(null);
+      return;
+    }
+    const nextUrl = URL.createObjectURL(file);
+    previewUrlRef.current = nextUrl;
+    setFotoPreviewUrl(nextUrl);
+  }
 
   async function handlePickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = e.target.files?.[0] ?? null;
@@ -36,6 +65,7 @@ export default function TindakLanjutSection({
 
     if (!picked) {
       setFotoFile(null);
+      updateFotoPreview(null);
       return;
     }
 
@@ -51,9 +81,11 @@ export default function TindakLanjutSection({
         forceOutputType: true,
       });
       setFotoFile(compressed.file);
+      updateFotoPreview(compressed.file);
       setFotoNote(compressionText(compressed));
     } catch {
       setFotoFile(picked);
+      updateFotoPreview(picked);
     } finally {
       setProcessingPhoto(false);
     }
@@ -105,7 +137,11 @@ export default function TindakLanjutSection({
       payload.foto_url = fotoUrl;
     }
 
-    const { error: insertErr } = await supabase.from("tindak_lanjut").insert(payload);
+    const { data: inserted, error: insertErr } = await supabase
+      .from("tindak_lanjut")
+      .insert(payload)
+      .select("id, agenda_id, deskripsi, deadline, status, foto_url")
+      .single();
     setLoading(false);
 
     if (insertErr) {
@@ -113,9 +149,18 @@ export default function TindakLanjutSection({
       return;
     }
 
+    if (inserted) {
+      setList((prev) =>
+        prev.some((item) => item.id === inserted.id)
+          ? prev
+          : [...prev, inserted as TindakLanjut]
+      );
+    }
+
     setDeskripsi("");
     setDeadline("");
     setFotoFile(null);
+    updateFotoPreview(null);
     setFotoNote("");
     if (photoInputRef.current) photoInputRef.current.value = "";
     setAdding(false);
@@ -126,6 +171,7 @@ export default function TindakLanjutSection({
     setActionId(item.id);
     const next: StatusTindakLanjut = item.status === "done" ? "pending" : "done";
     await supabase.from("tindak_lanjut").update({ status: next }).eq("id", item.id);
+    setList((prev) => prev.map((it) => (it.id === item.id ? { ...it, status: next } : it)));
     setActionId(null);
     router.refresh();
   }
@@ -139,17 +185,18 @@ export default function TindakLanjutSection({
       }
     }
     await supabase.from("tindak_lanjut").delete().eq("id", item.id);
+    setList((prev) => prev.filter((it) => it.id !== item.id));
     setActionId(null);
     router.refresh();
   }
 
   return (
     <div className="space-y-2.5">
-      {items.length === 0 && !adding && (
+      {list.length === 0 && !adding && (
         <p className="text-sm text-slate-400 py-2">Belum ada tindak lanjut kegiatan</p>
       )}
 
-      {items.map((item) => {
+      {list.map((item) => {
         const isOverdue =
           item.deadline && item.status === "pending" && new Date(item.deadline) < new Date();
         return (
@@ -250,7 +297,15 @@ export default function TindakLanjutSection({
               onChange={handlePickPhoto}
             />
             {fotoFile ? (
-              <div className="flex items-center gap-2 rounded-xl border border-primary-200 bg-white px-3 py-2 text-xs">
+              <div className="flex items-center gap-2.5 rounded-xl border border-primary-200 bg-white p-2 text-xs">
+                {fotoPreviewUrl && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={fotoPreviewUrl}
+                    alt="Preview foto tindak lanjut"
+                    className="h-14 w-14 flex-shrink-0 rounded-lg border border-surface-200 object-cover"
+                  />
+                )}
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-primary-700 truncate">{fotoFile.name}</p>
                   <p className="text-slate-500">
@@ -262,6 +317,7 @@ export default function TindakLanjutSection({
                   type="button"
                   onClick={() => {
                     setFotoFile(null);
+                    updateFotoPreview(null);
                     setFotoNote("");
                     if (photoInputRef.current) photoInputRef.current.value = "";
                   }}

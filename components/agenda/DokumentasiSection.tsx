@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Camera, Loader2, Trash2 } from "lucide-react";
@@ -18,10 +18,24 @@ export default function DokumentasiSection({
   const router = useRouter();
   const supabase = createClient();
   const fileRef = useRef<HTMLInputElement>(null);
+  const previewUrlsRef = useRef<Record<string, string>>({});
+  const [items, setItems] = useState<Dokumentasi[]>(dokumentasi);
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
+
+  useEffect(() => {
+    setItems(dokumentasi);
+  }, [dokumentasi]);
+
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+    return () => {
+      Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -74,13 +88,25 @@ export default function DokumentasiSection({
           .from("dokumentasi")
           .getPublicUrl(data.path);
 
-        const { error: insertError } = await supabase
+        const { data: inserted, error: insertError } = await supabase
           .from("dokumentasi")
-          .insert({ agenda_id: agendaId, file_url: urlData.publicUrl });
+          .insert({ agenda_id: agendaId, file_url: urlData.publicUrl })
+          .select("id, agenda_id, file_url")
+          .single();
 
-        if (insertError) {
+        if (insertError || !inserted) {
           hasFailed = true;
+          continue;
         }
+
+        const previewUrl = URL.createObjectURL(uploadFile);
+        previewUrlsRef.current[inserted.id] = previewUrl;
+        setPreviewUrls((prev) => ({ ...prev, [inserted.id]: previewUrl }));
+        setItems((prev) =>
+          prev.some((item) => item.id === inserted.id)
+            ? prev
+            : [...prev, inserted as Dokumentasi]
+        );
       }
 
       if (hasFailed) {
@@ -105,21 +131,33 @@ export default function DokumentasiSection({
     if (path) await supabase.storage.from("dokumentasi").remove([path]);
     await supabase.from("dokumentasi").delete().eq("id", dok.id);
 
+    const existingPreview = previewUrlsRef.current[dok.id];
+    if (existingPreview) {
+      URL.revokeObjectURL(existingPreview);
+      delete previewUrlsRef.current[dok.id];
+      setPreviewUrls((prev) => {
+        const next = { ...prev };
+        delete next[dok.id];
+        return next;
+      });
+    }
+    setItems((prev) => prev.filter((item) => item.id !== dok.id));
+
     setDeleting(null);
     router.refresh();
   }
 
   return (
     <div>
-      {dokumentasi.length > 0 && (
+      {items.length > 0 && (
         <div className="grid grid-cols-2 gap-2.5 mb-3 sm:grid-cols-3 lg:grid-cols-4">
-          {dokumentasi.map((dok) => (
+          {items.map((dok) => (
             <div
               key={dok.id}
               className="relative aspect-square rounded-xl overflow-hidden bg-surface-100 group"
             >
               <Image
-                src={dok.file_url}
+                src={previewUrls[dok.id] ?? dok.file_url}
                 alt="dokumentasi"
                 fill
                 unoptimized
