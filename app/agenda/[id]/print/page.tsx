@@ -171,7 +171,7 @@ export default async function AgendaDetailPrintPage({
         {photos.length > 0 && (
           <section className="space-y-2 break-inside-avoid">
             <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-              Dokumentasi Kegiatan
+              Foto Kegiatan
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 print:grid-cols-3 gap-3">
               {photos.map((photo, index) => (
