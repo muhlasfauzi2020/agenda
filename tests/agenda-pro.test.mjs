@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildRecurringSlots } from "../lib/agenda-schedule.ts";
 import { formatNotulenRapat } from "../lib/utils.ts";
+import { isNotulenHtmlEmpty, sanitizeNotulenHtml } from "../lib/rich-text.ts";
 
 test("buildRecurringSlots returns 1 slot for none", () => {
   const slots = buildRecurringSlots(
@@ -57,4 +58,16 @@ test("formatNotulenRapat breaks numbered and lettered points into lines", () => 
     formatNotulenRapat("Anggaran Rp 1.500.000 dan nilai 3.5 pukul 08.00 s.d. 10.00"),
     "Anggaran Rp 1.500.000 dan nilai 3.5 pukul 08.00 s.d. 10.00"
   );
+});
+
+test("sanitizeNotulenHtml keeps safe formatting and strips scripts/events", () => {
+  const dirty =
+    '<p style="text-align: justify; color: red" onclick="alert(1)"><b>Hasil</b> <i>Rapat</i><script>alert(1)</script></p><ol><li>Poin 1</li></ol>';
+  const clean = sanitizeNotulenHtml(dirty);
+  assert.equal(
+    clean,
+    '<p style="text-align: justify"><b>Hasil</b> <i>Rapat</i></p><ol><li>Poin 1</li></ol>'
+  );
+  assert.equal(isNotulenHtmlEmpty("<p><br /></p>"), true);
+  assert.equal(isNotulenHtmlEmpty(clean), false);
 });

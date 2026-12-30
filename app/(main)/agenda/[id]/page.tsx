@@ -9,6 +9,7 @@ import {
   KATEGORI_COLORS,
   KATEGORI_LABELS,
 } from "@/lib/utils";
+import { isHtmlNotulen, notulenToDisplayHtml } from "@/lib/rich-text";
 import { ArrowLeft, MapPin, Clock, CalendarDays, Paperclip, Printer } from "lucide-react";
 import type {
   Agenda,
@@ -137,9 +138,16 @@ export default async function AgendaDetailPage({
               {ag.deskripsi && (
                 <div className="pt-2 border-t border-surface-100">
                   <p className="text-xs font-semibold text-slate-500 mb-1">Notulen Rapat</p>
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                    {formatNotulenRapat(ag.deskripsi)}
-                  </p>
+                  {isHtmlNotulen(ag.deskripsi) ? (
+                    <div
+                      className="notulen-content text-sm text-slate-700 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: notulenToDisplayHtml(ag.deskripsi) }}
+                    />
+                  ) : (
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                      {formatNotulenRapat(ag.deskripsi)}
+                    </p>
+                  )}
                 </div>
               )}
 

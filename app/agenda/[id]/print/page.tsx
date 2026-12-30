@@ -7,6 +7,7 @@ import {
   formatWaktu,
   KATEGORI_LABELS,
 } from "@/lib/utils";
+import { isHtmlNotulen, notulenToDisplayHtml } from "@/lib/rich-text";
 import type {
   Agenda,
   Catatan,
@@ -171,9 +172,16 @@ export default async function AgendaDetailPrintPage({
             <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
               Notulen Rapat
             </h2>
-            <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
-              {formatNotulenRapat(ag.deskripsi)}
-            </p>
+            {isHtmlNotulen(ag.deskripsi) ? (
+              <div
+                className="notulen-content text-xs leading-relaxed border border-slate-300 rounded p-2.5"
+                dangerouslySetInnerHTML={{ __html: notulenToDisplayHtml(ag.deskripsi) }}
+              />
+            ) : (
+              <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
+                {formatNotulenRapat(ag.deskripsi)}
+              </p>
+            )}
           </section>
         )}
 

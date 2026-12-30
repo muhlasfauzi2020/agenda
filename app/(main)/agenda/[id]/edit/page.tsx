@@ -6,13 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 import { AlertTriangle, ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
-  formatNotulenRapat,
   formatTanggal,
   formatWaktu,
   KATEGORI_OPTIONS,
   toIsoFromWibLocalInput,
   toWibLocalInput,
 } from "@/lib/utils";
+import { isNotulenHtmlEmpty, sanitizeNotulenHtml } from "@/lib/rich-text";
+import NotulenEditor from "@/components/agenda/NotulenEditor";
 import { findScheduleConflicts, type ScheduleConflict } from "@/lib/agenda-schedule";
 import type { Dokumentasi, KategoriAgenda } from "@/types";
 import DokumentasiSection from "@/components/agenda/DokumentasiSection";
@@ -65,7 +66,7 @@ export default function EditAgendaPage() {
           tanggal_mulai: toWibLocalInput(data.tanggal_mulai),
           tanggal_selesai: toWibLocalInput(data.tanggal_selesai),
           lokasi: data.lokasi ?? "",
-          deskripsi: data.deskripsi ? formatNotulenRapat(data.deskripsi) : "",
+          deskripsi: data.deskripsi ?? "",
           catatan_lain: data.catatan_lain ?? "",
           ada_undangan: Boolean(data.ada_undangan || data.nomor_undangan || data.file_undangan),
           nomor_undangan: data.nomor_undangan ?? "",
@@ -123,7 +124,7 @@ export default function EditAgendaPage() {
         tanggal_mulai: toIsoFromWibLocalInput(form.tanggal_mulai),
         tanggal_selesai: toIsoFromWibLocalInput(form.tanggal_selesai),
         lokasi: form.lokasi.trim() || null,
-        deskripsi: formatNotulenRapat(form.deskripsi).trim() || null,
+        deskripsi: isNotulenHtmlEmpty(form.deskripsi) ? null : sanitizeNotulenHtml(form.deskripsi),
         catatan_lain: form.catatan_lain.trim() || null,
         ada_undangan: form.ada_undangan,
         nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
@@ -311,13 +312,9 @@ export default function EditAgendaPage() {
           </div>
           <div>
             <label className="label">Notulen Rapat</label>
-            <textarea
-              className="input min-h-[220px] resize-y"
-              placeholder="Contoh: 1. Pembukaan 2. Pembahasan jadwal 3. Kesimpulan (otomatis dipisah per baris)"
+            <NotulenEditor
               value={form.deskripsi}
-              onChange={(e) => set("deskripsi", e.target.value)}
-              onBlur={(e) => set("deskripsi", formatNotulenRapat(e.target.value))}
-              rows={9}
+              onChange={(html) => set("deskripsi", html)}
             />
           </div>
           <div>
