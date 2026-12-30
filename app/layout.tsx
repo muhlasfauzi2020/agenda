@@ -221,7 +221,7 @@ export const metadata: Metadata = {
     template: "%s | AGENDAKU",
   },
   description: "Aplikasi Agenda Kegiatan Digital",
-  manifest: "/manifest.json",
+  manifest: "/api/manifest",
   icons: {
     icon: [
       { url: "/icons/agendaku-192.png", sizes: "192x192", type: "image/png" },

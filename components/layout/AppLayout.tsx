@@ -49,6 +49,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (stored) {
       setLogoUrl(stored);
       applyFavicon(stored);
+    } else {
+      // Sync custom logo from Supabase Storage for fresh mobile/incognito sessions
+      fetch("/api/branding/logo", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { url?: string | null } | null) => {
+          if (data?.url) {
+            setLogoUrl(data.url);
+            applyFavicon(data.url);
+            try {
+              window.localStorage.setItem("agendaku_custom_logo_url", data.url);
+            } catch {
+              // ignore storage error
+            }
+          }
+        })
+        .catch(() => {
+          // ignore offline error
+        });
     }
 
     const onLogoUpdated = (event: Event) => {

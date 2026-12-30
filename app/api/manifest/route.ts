@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getUserCustomLogoUrl } from "@/lib/branding-server";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,8 @@ function getAllowedLogoUrl(rawLogo: string | null): string | null {
 }
 
 export async function GET(request: NextRequest) {
-  const customLogo = getAllowedLogoUrl(request.nextUrl.searchParams.get("logo"));
+  const queryLogo = getAllowedLogoUrl(request.nextUrl.searchParams.get("logo"));
+  const customLogo = queryLogo ?? (await getUserCustomLogoUrl());
 
   const icons = customLogo
     ? [
