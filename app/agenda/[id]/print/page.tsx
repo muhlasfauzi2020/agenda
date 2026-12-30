@@ -12,7 +12,6 @@ import type {
   Agenda,
   Dokumentasi,
   KategoriAgenda,
-  TindakLanjut,
 } from "@/types";
 import PrintActions from "@/components/agenda/PrintActions";
 import AutoPrintTrigger from "@/components/agenda/AutoPrintTrigger";
@@ -36,7 +35,6 @@ export default async function AgendaDetailPrintPage({
   const [
     { data: agenda },
     { data: profile },
-    { data: tindakLanjut },
     { data: dokumentasi },
   ] = await Promise.all([
     supabase
@@ -53,11 +51,6 @@ export default async function AgendaDetailPrintPage({
       .eq("id", user.id)
       .maybeSingle(),
     supabase
-      .from("tindak_lanjut")
-      .select("id, deskripsi, disposisi_ke, deadline, status, foto_url")
-      .eq("agenda_id", id)
-      .order("created_at"),
-    supabase
       .from("dokumentasi")
       .select("id, file_url")
       .eq("agenda_id", id)
@@ -67,7 +60,6 @@ export default async function AgendaDetailPrintPage({
   if (!agenda) notFound();
 
   const ag = agenda as Agenda;
-  const followUps = (tindakLanjut ?? []) as TindakLanjut[];
   const photos = (dokumentasi ?? []) as Dokumentasi[];
 
   const nama = profile?.name?.trim() || user.email?.split("@")[0] || "-";
@@ -95,7 +87,7 @@ export default async function AgendaDetailPrintPage({
       <main className="print-sheet mx-auto w-full max-w-[210mm] md:min-h-[297mm] md:my-6 bg-white md:border md:border-surface-200 md:rounded-xl md:shadow-card px-5 py-6 md:p-[12mm] print:max-w-none print:min-h-0 print:m-0 print:p-0 print:border-0 print:rounded-none print:shadow-none space-y-5">
         <header className="text-center border-b-2 border-slate-900 pb-3">
           <h1 className="font-display text-lg font-bold tracking-wide uppercase">
-            ISI NOTULEN
+            NOTULEN
           </h1>
         </header>
 
@@ -175,51 +167,6 @@ export default async function AgendaDetailPrintPage({
             )}
           </section>
         )}
-
-        <section className="space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-            Rencana Tindak Lanjut
-          </h2>
-          {followUps.length === 0 ? (
-            <p className="text-xs text-slate-500 italic">Belum ada item tindak lanjut.</p>
-          ) : (
-            <table className="concept-print-table text-xs">
-              <thead>
-                <tr>
-                  <th className="w-10">No</th>
-                  <th>Uraian Tindak Lanjut</th>
-                  <th className="w-32">Disposisi</th>
-                  <th className="w-28">Tenggat</th>
-                  <th className="w-24">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {followUps.map((item, idx) => (
-                  <tr key={item.id}>
-                    <td className="text-center">{idx + 1}</td>
-                    <td className="space-y-1.5">
-                      {item.deskripsi?.trim() ? <p>{item.deskripsi}</p> : null}
-                      {item.foto_url && (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={item.foto_url}
-                          alt="Foto tindak lanjut"
-                          className="max-h-28 rounded border border-slate-300 object-cover"
-                        />
-                      )}
-                      {!item.deskripsi?.trim() && !item.foto_url && <span>-</span>}
-                    </td>
-                    <td>{item.disposisi_ke?.trim() || "-"}</td>
-                    <td>{item.deadline ? formatTanggal(item.deadline, "d MMM yyyy") : "-"}</td>
-                    <td className="text-center">
-                      {item.status === "done" ? "Selesai" : "Pending"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
 
         {photos.length > 0 && (
           <section className="space-y-2 break-inside-avoid">
