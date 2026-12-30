@@ -7,7 +7,7 @@ import {
   KATEGORI_LABELS,
   STATUS_LABELS,
 } from "@/lib/utils";
-import type { Agenda, KategoriAgenda, StatusAgenda } from "@/types";
+import type { Agenda, Dokumentasi, KategoriAgenda, StatusAgenda } from "@/types";
 import PrintActions from "@/components/agenda/PrintActions";
 import AutoPrintTrigger from "@/components/agenda/AutoPrintTrigger";
 import PrintSignatureBlock from "@/components/agenda/PrintSignatureBlock";
@@ -92,6 +92,22 @@ export default async function AgendaPrintPage({
 
   const list = (agendaData ?? []) as Agenda[];
   const profile = (profileData ?? null) as UserPrintProfile | null;
+
+  const agendaIds = list.map((item) => item.id);
+  const fotosByAgenda = new Map<string, Dokumentasi[]>();
+  if (agendaIds.length > 0) {
+    const { data: dokData } = await supabase
+      .from("dokumentasi")
+      .select("id, agenda_id, file_url")
+      .in("agenda_id", agendaIds)
+      .order("created_at");
+    for (const dok of (dokData ?? []) as Dokumentasi[]) {
+      const existing = fotosByAgenda.get(dok.agenda_id) ?? [];
+      existing.push(dok);
+      fotosByAgenda.set(dok.agenda_id, existing);
+    }
+  }
+  const agendaWithPhotos = list.filter((item) => (fotosByAgenda.get(item.id)?.length ?? 0) > 0);
 
   const generatedAt = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "full",
@@ -215,6 +231,43 @@ export default async function AgendaPrintPage({
               </tbody>
             </table>
           </div>
+
+          {agendaWithPhotos.length > 0 && (
+            <div className="mt-6 space-y-4">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800 border-b border-slate-300 pb-1">
+                Dokumentasi Foto Kegiatan
+              </h2>
+              {agendaWithPhotos.map((item) => {
+                const itemPhotos = fotosByAgenda.get(item.id) ?? [];
+                return (
+                  <div key={item.id} className="space-y-2 break-inside-avoid">
+                    <p className="text-xs font-semibold text-slate-800">
+                      {item.judul}{" "}
+                      <span className="font-normal text-slate-500">
+                        ({formatTanggal(item.tanggal_mulai, "d MMM yyyy")})
+                      </span>
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 print:grid-cols-3 gap-2.5">
+                      {itemPhotos.map((photo, idx) => (
+                        <div
+                          key={photo.id}
+                          className="border border-slate-300 rounded p-1 break-inside-avoid"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photo.file_url}
+                            alt={`Dokumentasi ${item.judul} ${idx + 1}`}
+                            loading="eager"
+                            className="w-full h-36 object-cover rounded"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <PrintSignatureBlock

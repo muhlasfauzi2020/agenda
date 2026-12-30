@@ -267,17 +267,21 @@ export default async function AgendaDetailPrintPage({
         </section>
 
         {photos.length > 0 && (
-          <section className="space-y-2">
+          <section className="space-y-2 break-inside-avoid">
             <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
               Dokumentasi Kegiatan
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 print:grid-cols-3 gap-3">
               {photos.map((photo, index) => (
-                <div key={photo.id} className="border border-slate-300 rounded p-1.5">
+                <div
+                  key={photo.id}
+                  className="border border-slate-300 rounded p-1.5 break-inside-avoid"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.file_url}
                     alt={`Dokumentasi ${index + 1}`}
+                    loading="eager"
                     className="w-full h-36 object-cover rounded"
                   />
                 </div>

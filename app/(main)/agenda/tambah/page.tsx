@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { AlertTriangle, ArrowLeft, Loader2, Repeat, Upload, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, Loader2, Repeat, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { formatTanggal, formatWaktu, KATEGORI_OPTIONS, toIsoFromWibLocalInput } from "@/lib/utils";
 import {
@@ -24,14 +24,25 @@ const KATEGORI_OPTS: { value: KategoriAgenda; label: string }[] = KATEGORI_OPTIO
 export default function TambahAgendaPage() {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
+  const fotoRef = useRef<HTMLInputElement>(null);
+  const fotoPreviewUrlsRef = useRef<string[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [processingFile, setProcessingFile] = useState(false);
+  const [processingFoto, setProcessingFoto] = useState(false);
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileNote, setFileNote] = useState("");
+  const [fotos, setFotos] = useState<{ file: File; previewUrl: string }[]>([]);
   const [repeatMode, setRepeatMode] = useState<RepeatMode>("none");
   const [conflicts, setConflicts] = useState<ScheduleConflict[]>([]);
+
+  useEffect(() => {
+    const urls = fotoPreviewUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   const [form, setForm] = useState({
     judul: "",
@@ -119,11 +130,55 @@ export default function TambahAgendaPage() {
     }
   }
 
+  async function handlePickFotos(e: React.ChangeEvent<HTMLInputElement>) {
+    const pickedFiles = Array.from(e.target.files ?? []);
+    if (!pickedFiles.length) return;
+
+    setProcessingFoto(true);
+    try {
+      const added: { file: File; previewUrl: string }[] = [];
+      for (const sourceFile of pickedFiles) {
+        if (!sourceFile.type.startsWith("image/")) continue;
+        const compressed = await compressImageFile(sourceFile, {
+          maxWidth: 960,
+          maxHeight: 960,
+          quality: 0.72,
+          minBytes: 30 * 1024,
+          targetMaxBytes: 220 * 1024,
+          outputType: "image/webp",
+          forceOutputType: true,
+        });
+        const previewUrl = URL.createObjectURL(compressed.file);
+        fotoPreviewUrlsRef.current.push(previewUrl);
+        added.push({ file: compressed.file, previewUrl });
+      }
+      if (added.length > 0) {
+        setFotos((prev) => [...prev, ...added]);
+      }
+    } finally {
+      setProcessingFoto(false);
+      if (fotoRef.current) fotoRef.current.value = "";
+    }
+  }
+
+  function handleRemoveFoto(index: number) {
+    setFotos((prev) => {
+      const target = prev[index];
+      if (target) {
+        URL.revokeObjectURL(target.previewUrl);
+        fotoPreviewUrlsRef.current = fotoPreviewUrlsRef.current.filter(
+          (url) => url !== target.previewUrl
+        );
+      }
+      return prev.filter((_, idx) => idx !== index);
+    });
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
-    if (processingFile) {
+    if (processingFile || processingFoto) {
       setError("Tunggu proses kompres file selesai.");
       return;
     }
@@ -200,13 +255,55 @@ export default function TambahAgendaPage() {
       status: "planned",
     }));
 
-    const { error: insertErr } = await supabase.from("agenda").insert(rows);
+    const { data: insertedAgendas, error: insertErr } = await supabase
+      .from("agenda")
+      .insert(rows)
+      .select("id");
 
-    setLoading(false);
     if (insertErr) {
+      setLoading(false);
       setError(insertErr.message);
       return;
     }
+
+    if (fotos.length > 0 && insertedAgendas && insertedAgendas.length > 0) {
+      const firstAgendaId = insertedAgendas[0].id;
+      const dokRows: { agenda_id: string; file_url: string }[] = [];
+
+      for (let i = 0; i < fotos.length; i += 1) {
+        const uploadFile = fotos[i].file;
+        const ext = uploadFile.name.split(".").pop()?.toLowerCase() || "webp";
+        const safeExt = ext.replace(/[^a-z0-9]/g, "") || "webp";
+        const uniqueId =
+          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `${Date.now()}-${i}`;
+        const path = `${firstAgendaId}/${uniqueId}.${safeExt}`;
+
+        const { data: uploaded, error: uploadErr } = await supabase.storage
+          .from("dokumentasi")
+          .upload(path, uploadFile, {
+            cacheControl: "31536000",
+            upsert: false,
+            contentType: uploadFile.type || "image/webp",
+          });
+
+        if (!uploadErr && uploaded) {
+          const { data: urlData } = supabase.storage
+            .from("dokumentasi")
+            .getPublicUrl(uploaded.path);
+          for (const ag of insertedAgendas) {
+            dokRows.push({ agenda_id: ag.id, file_url: urlData.publicUrl });
+          }
+        }
+      }
+
+      if (dokRows.length > 0) {
+        await supabase.from("dokumentasi").insert(dokRows);
+      }
+    }
+
+    setLoading(false);
     router.push("/agenda");
     router.refresh();
   }
@@ -465,10 +562,65 @@ export default function TambahAgendaPage() {
           )}
         </div>
 
+        <div className="card space-y-3">
+          <p className="section-title mb-1">Foto Kegiatan (opsional)</p>
+          <input
+            ref={fotoRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handlePickFotos}
+          />
+
+          {fotos.length > 0 && (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+              {fotos.map((item, idx) => (
+                <div
+                  key={item.previewUrl}
+                  className="relative aspect-square rounded-xl overflow-hidden bg-surface-100 border border-surface-200"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.previewUrl}
+                    alt={`Foto kegiatan ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFoto(idx)}
+                    aria-label="Hapus foto"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                    {formatBytes(item.file.size)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => fotoRef.current?.click()}
+            disabled={processingFoto || loading}
+            className="btn-secondary w-full text-sm py-2.5"
+          >
+            {processingFoto ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Camera className="w-4 h-4 text-primary-600" />
+            )}
+            {processingFoto ? "Mengompres foto..." : "Upload Foto Kegiatan / Rapat"}
+          </button>
+        </div>
+
         <div className="flex md:justify-end">
           <button
             type="submit"
-            disabled={loading || processingFile}
+            disabled={loading || processingFile || processingFoto}
             className="btn-primary w-full py-3.5 text-base md:w-auto md:min-w-[240px]"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : null}

@@ -13,7 +13,8 @@ import {
   toWibLocalInput,
 } from "@/lib/utils";
 import { findScheduleConflicts, type ScheduleConflict } from "@/lib/agenda-schedule";
-import type { KategoriAgenda } from "@/types";
+import type { Dokumentasi, KategoriAgenda } from "@/types";
+import DokumentasiSection from "@/components/agenda/DokumentasiSection";
 
 const KATEGORI_OPTS: { value: KategoriAgenda; label: string }[] = KATEGORI_OPTIONS;
 
@@ -26,6 +27,7 @@ export default function EditAgendaPage() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [conflicts, setConflicts] = useState<ScheduleConflict[]>([]);
+  const [dokumentasi, setDokumentasi] = useState<Dokumentasi[]>([]);
   const [form, setForm] = useState({
     judul: "",
     kategori: "kegiatan_sekolah" as KategoriAgenda,
@@ -41,30 +43,37 @@ export default function EditAgendaPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase
-      .from("agenda")
-      .select(
-        "id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat, file_undangan"
-      )
-      .eq("id", id)
-      .single()
-      .then(({ data }) => {
-        if (data) {
-          setForm({
-            judul: data.judul,
-            kategori: data.kategori,
-            tanggal_mulai: toWibLocalInput(data.tanggal_mulai),
-            tanggal_selesai: toWibLocalInput(data.tanggal_selesai),
-            lokasi: data.lokasi ?? "",
-            deskripsi: data.deskripsi ?? "",
-            catatan_lain: data.catatan_lain ?? "",
-            ada_undangan: Boolean(data.ada_undangan || data.nomor_undangan || data.file_undangan),
-            nomor_undangan: data.nomor_undangan ?? "",
-            tanggal_surat: data.tanggal_surat ?? "",
-          });
-        }
-        setLoading(false);
-      });
+    Promise.all([
+      supabase
+        .from("agenda")
+        .select(
+          "id, judul, kategori, tanggal_mulai, tanggal_selesai, lokasi, deskripsi, catatan_lain, ada_undangan, nomor_undangan, tanggal_surat, file_undangan"
+        )
+        .eq("id", id)
+        .single(),
+      supabase
+        .from("dokumentasi")
+        .select("id, agenda_id, file_url")
+        .eq("agenda_id", id)
+        .order("created_at"),
+    ]).then(([{ data }, { data: dokData }]) => {
+      if (data) {
+        setForm({
+          judul: data.judul,
+          kategori: data.kategori,
+          tanggal_mulai: toWibLocalInput(data.tanggal_mulai),
+          tanggal_selesai: toWibLocalInput(data.tanggal_selesai),
+          lokasi: data.lokasi ?? "",
+          deskripsi: data.deskripsi ?? "",
+          catatan_lain: data.catatan_lain ?? "",
+          ada_undangan: Boolean(data.ada_undangan || data.nomor_undangan || data.file_undangan),
+          nomor_undangan: data.nomor_undangan ?? "",
+          tanggal_surat: data.tanggal_surat ?? "",
+        });
+      }
+      setDokumentasi((dokData ?? []) as Dokumentasi[]);
+      setLoading(false);
+    });
   }, [id]);
 
   function set(key: string, value: string) {
@@ -318,6 +327,11 @@ export default function EditAgendaPage() {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="card">
+          <p className="section-title">Foto Kegiatan / Dokumentasi</p>
+          <DokumentasiSection agendaId={id} dokumentasi={dokumentasi} />
         </div>
 
         <div className="flex md:justify-end">
