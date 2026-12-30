@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUser } from "@/lib/supabase/auth";
 import { notFound, redirect } from "next/navigation";
 import {
+  formatNotulenRapat,
   formatTanggal,
   formatWaktu,
   KATEGORI_LABELS,
@@ -176,10 +177,10 @@ export default async function AgendaDetailPrintPage({
         {ag.deskripsi && (
           <section className="space-y-1">
             <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-              Deskripsi Kegiatan
+              Notulen Rapat
             </h2>
-            <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5">
-              {ag.deskripsi}
+            <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
+              {formatNotulenRapat(ag.deskripsi)}
             </p>
           </section>
         )}

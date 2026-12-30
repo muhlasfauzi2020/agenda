@@ -3,6 +3,7 @@ import { getAuthenticatedUser } from "@/lib/supabase/auth";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import {
+  formatNotulenRapat,
   formatTanggal,
   formatWaktu,
   KATEGORI_COLORS,
@@ -135,8 +136,10 @@ export default async function AgendaDetailPage({
 
               {ag.deskripsi && (
                 <div className="pt-2 border-t border-surface-100">
-                  <p className="text-xs font-semibold text-slate-500 mb-1">Deskripsi</p>
-                  <p className="text-sm text-slate-700 leading-relaxed">{ag.deskripsi}</p>
+                  <p className="text-xs font-semibold text-slate-500 mb-1">Notulen Rapat</p>
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    {formatNotulenRapat(ag.deskripsi)}
+                  </p>
                 </div>
               )}
 

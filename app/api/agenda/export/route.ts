@@ -2,6 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUser } from "@/lib/supabase/auth";
 import {
+  formatNotulenRapat,
   formatTanggal,
   formatWaktu,
   KATEGORI_LABELS,
@@ -34,7 +35,7 @@ function formatRows(list: Agenda[]) {
       tanggal: formatTanggal(item.tanggal_mulai, "d MMM yyyy"),
       waktu: `${formatWaktu(item.tanggal_mulai)} - ${formatWaktu(item.tanggal_selesai)}`,
       lokasi: item.lokasi ?? "-",
-      deskripsi: item.deskripsi ?? "",
+      deskripsi: item.deskripsi ? formatNotulenRapat(item.deskripsi) : "",
     };
   });
 }
@@ -48,7 +49,7 @@ function toCsv(list: Agenda[]) {
     "Tanggal",
     "Waktu",
     "Lokasi",
-    "Deskripsi",
+    "Notulen Rapat",
   ];
 
   const rows = formatRows(list).map((row) =>
@@ -116,7 +117,7 @@ function toExcelHtml(list: Agenda[]) {
               <th>Tanggal</th>
               <th>Waktu</th>
               <th>Lokasi</th>
-              <th>Deskripsi</th>
+              <th>Notulen Rapat</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>

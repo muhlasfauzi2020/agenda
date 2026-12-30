@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { AlertTriangle, ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
+  formatNotulenRapat,
   formatTanggal,
   formatWaktu,
   KATEGORI_OPTIONS,
@@ -64,7 +65,7 @@ export default function EditAgendaPage() {
           tanggal_mulai: toWibLocalInput(data.tanggal_mulai),
           tanggal_selesai: toWibLocalInput(data.tanggal_selesai),
           lokasi: data.lokasi ?? "",
-          deskripsi: data.deskripsi ?? "",
+          deskripsi: data.deskripsi ? formatNotulenRapat(data.deskripsi) : "",
           catatan_lain: data.catatan_lain ?? "",
           ada_undangan: Boolean(data.ada_undangan || data.nomor_undangan || data.file_undangan),
           nomor_undangan: data.nomor_undangan ?? "",
@@ -122,7 +123,7 @@ export default function EditAgendaPage() {
         tanggal_mulai: toIsoFromWibLocalInput(form.tanggal_mulai),
         tanggal_selesai: toIsoFromWibLocalInput(form.tanggal_selesai),
         lokasi: form.lokasi.trim() || null,
-        deskripsi: form.deskripsi.trim() || null,
+        deskripsi: formatNotulenRapat(form.deskripsi).trim() || null,
         catatan_lain: form.catatan_lain.trim() || null,
         ada_undangan: form.ada_undangan,
         nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
@@ -252,12 +253,14 @@ export default function EditAgendaPage() {
             />
           </div>
           <div>
-            <label className="label">Deskripsi</label>
+            <label className="label">Notulen Rapat</label>
             <textarea
-              className="input min-h-[80px] resize-none"
+              className="input min-h-[110px] resize-y"
+              placeholder="Contoh: 1. Pembukaan 2. Pembahasan jadwal 3. Kesimpulan (otomatis dipisah per baris)"
               value={form.deskripsi}
               onChange={(e) => set("deskripsi", e.target.value)}
-              rows={3}
+              onBlur={(e) => set("deskripsi", formatNotulenRapat(e.target.value))}
+              rows={4}
             />
           </div>
           <div>

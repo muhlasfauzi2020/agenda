@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildRecurringSlots } from "../lib/agenda-schedule.ts";
+import { formatNotulenRapat } from "../lib/utils.ts";
 
 test("buildRecurringSlots returns 1 slot for none", () => {
   const slots = buildRecurringSlots(
@@ -33,4 +34,27 @@ test("buildRecurringSlots returns 3 monthly slots", () => {
   assert.equal(slots.length, 3);
   assert.equal(slots[1].tanggal_mulai, "2027-01-05T02:00:00.000Z");
   assert.equal(slots[2].tanggal_mulai, "2027-02-05T02:00:00.000Z");
+});
+
+test("formatNotulenRapat breaks numbered and lettered points into lines", () => {
+  assert.equal(
+    formatNotulenRapat("Pembahasan: 1. Kurikulum 2. Anggaran 3. Jadwal"),
+    "Pembahasan:\n1. Kurikulum\n2. Anggaran\n3. Jadwal"
+  );
+  assert.equal(
+    formatNotulenRapat("a. Poin A b. Poin B c. Poin C"),
+    "a. Poin A\nb. Poin B\nc. Poin C"
+  );
+  assert.equal(
+    formatNotulenRapat("A. Pendahuluan B. Isi C. Penutup"),
+    "A. Pendahuluan\nB. Isi\nC. Penutup"
+  );
+  assert.equal(
+    formatNotulenRapat("1.Satu 2.Dua 3.Tiga"),
+    "1. Satu\n2. Dua\n3. Tiga"
+  );
+  assert.equal(
+    formatNotulenRapat("Anggaran Rp 1.500.000 dan nilai 3.5 pukul 08.00 s.d. 10.00"),
+    "Anggaran Rp 1.500.000 dan nilai 3.5 pukul 08.00 s.d. 10.00"
+  );
 });

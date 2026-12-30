@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AlertTriangle, ArrowLeft, Camera, Loader2, Repeat, Upload, X } from "lucide-react";
 import Link from "next/link";
-import { formatTanggal, formatWaktu, KATEGORI_OPTIONS, toIsoFromWibLocalInput } from "@/lib/utils";
+import {
+  formatNotulenRapat,
+  formatTanggal,
+  formatWaktu,
+  KATEGORI_OPTIONS,
+  toIsoFromWibLocalInput,
+} from "@/lib/utils";
 import {
   buildRecurringSlots,
   findScheduleConflicts,
@@ -246,7 +252,7 @@ export default function TambahAgendaPage() {
       tanggal_mulai: slot.tanggal_mulai,
       tanggal_selesai: slot.tanggal_selesai,
       lokasi: form.lokasi.trim() || null,
-      deskripsi: form.deskripsi.trim() || null,
+      deskripsi: formatNotulenRapat(form.deskripsi).trim() || null,
       catatan_lain: form.catatan_lain.trim() || null,
       ada_undangan: form.ada_undangan,
       nomor_undangan: form.ada_undangan ? form.nomor_undangan.trim() || null : null,
@@ -423,13 +429,14 @@ export default function TambahAgendaPage() {
           </div>
 
           <div>
-            <label className="label">Deskripsi</label>
+            <label className="label">Notulen Rapat</label>
             <textarea
-              className="input min-h-[80px] resize-none"
-              placeholder="Keterangan tambahan..."
+              className="input min-h-[110px] resize-y"
+              placeholder="Contoh: 1. Pembukaan 2. Pembahasan jadwal 3. Kesimpulan (otomatis dipisah per baris)"
               value={form.deskripsi}
               onChange={(e) => set("deskripsi", e.target.value)}
-              rows={3}
+              onBlur={(e) => set("deskripsi", formatNotulenRapat(e.target.value))}
+              rows={4}
             />
           </div>
 

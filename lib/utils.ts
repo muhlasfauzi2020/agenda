@@ -237,6 +237,31 @@ export const STATUS_LABELS: Record<StatusAgenda, string> = {
   completed: "Selesai",
 };
 
+export function formatNotulenRapat(text: string): string {
+  if (!text) return "";
+
+  return text
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return "";
+
+      // Pecah penomoran inline seperti "1. ...", "2. ...", "a. ...", "A. ..." ke baris baru.
+      // Menghindari pemecahan angka desimal/ribuan (1.5, 1.000) dan singkatan (s.d., a.n.).
+      const broken = trimmed.replace(
+        /[ \t]+((?:\d+\.(?!\d)|[a-zA-Z]\.(?=\s)))/g,
+        "\n$1"
+      );
+
+      return broken
+        .split("\n")
+        .map((part) => part.replace(/^(\d+\.)([^\s.\d])/, "$1 $2"))
+        .join("\n");
+    })
+    .join("\n");
+}
+
 export const STATUS_COLORS: Record<StatusAgenda, string> = {
   planned: "bg-slate-100 text-slate-600 border border-slate-200",
   completed: "bg-primary-50 text-primary-700 border border-primary-200",
