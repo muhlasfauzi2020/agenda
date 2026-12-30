@@ -13,13 +13,11 @@ import { isHtmlNotulen, notulenToDisplayHtml } from "@/lib/rich-text";
 import { ArrowLeft, MapPin, Clock, CalendarDays, Paperclip, Printer } from "lucide-react";
 import type {
   Agenda,
-  Catatan,
   TindakLanjut,
   Dokumentasi,
   KategoriAgenda,
 } from "@/types";
 import AgendaStatusButton from "@/components/agenda/AgendaStatusButton";
-import CatatanSection from "@/components/agenda/CatatanSection";
 import TindakLanjutSection from "@/components/agenda/TindakLanjutSection";
 import DokumentasiSection from "@/components/agenda/DokumentasiSection";
 import AgendaDeleteButton from "@/components/agenda/AgendaDeleteButton";
@@ -38,7 +36,6 @@ export default async function AgendaDetailPage({
 
   const [
     { data: agenda },
-    { data: catatan },
     { data: tindakLanjut },
     { data: dokumentasi },
   ] = await Promise.all([
@@ -50,11 +47,6 @@ export default async function AgendaDetailPage({
       .eq("id", id)
       .eq("user_id", user.id)
       .single(),
-    supabase
-      .from("catatan")
-      .select("id, agenda_id, ringkasan, poin_penting, keputusan")
-      .eq("agenda_id", id)
-      .maybeSingle(),
     supabase
       .from("tindak_lanjut")
       .select("id, agenda_id, deskripsi, deadline, status, foto_url")
@@ -137,7 +129,7 @@ export default async function AgendaDetailPage({
 
               {ag.deskripsi && (
                 <div className="pt-2 border-t border-surface-100">
-                  <p className="text-xs font-semibold text-slate-500 mb-1">Notulen Rapat</p>
+                  <p className="text-xs font-semibold text-slate-500 mb-1">Isi Notulen</p>
                   {isHtmlNotulen(ag.deskripsi) ? (
                     <div
                       className="notulen-content text-sm text-slate-700 leading-relaxed"
@@ -148,17 +140,6 @@ export default async function AgendaDetailPage({
                       {formatNotulenRapat(ag.deskripsi)}
                     </p>
                   )}
-                </div>
-              )}
-
-              {ag.catatan_lain && (
-                <div className="pt-2 border-t border-surface-100">
-                  <p className="text-xs font-semibold text-slate-500 mb-1">
-                    Catatan Tambahan Kegiatan
-                  </p>
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                    {ag.catatan_lain}
-                  </p>
                 </div>
               )}
 
@@ -233,20 +214,6 @@ export default async function AgendaDetailPage({
 
           <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
             <div className="card animate-slide-up animate-stagger-3">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <p className="section-title mb-0">Catatan Kegiatan</p>
-                <Link
-                  href={`/agenda/${id}/print?bagian=catatan&autoprint=1`}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-600 hover:underline"
-                >
-                  <Printer className="w-3 h-3" />
-                  Cetak Catatan
-                </Link>
-              </div>
-              <CatatanSection agendaId={ag.id} catatan={catatan as Catatan | null} />
-            </div>
-
-            <div className="card animate-slide-up animate-stagger-4">
               <p className="section-title">Rencana Tindak Lanjut</p>
               <TindakLanjutSection
                 agendaId={ag.id}

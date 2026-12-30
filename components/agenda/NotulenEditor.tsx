@@ -64,7 +64,7 @@ function toInitialHtml(value: string): string {
 export default function NotulenEditor({
   value,
   onChange,
-  placeholder = "Ketik notulen rapat di sini... Gunakan toolbar di atas untuk bold, miring, rata teks, penomoran, dan bullet.",
+  placeholder = "Ketik isi notulen di sini... Gunakan toolbar di atas untuk bold, miring, huruf besar/kecil, spasi paragraf, rata teks, penomoran, dan bullet.",
 }: {
   value: string;
   onChange: (html: string) => void;
@@ -149,6 +149,85 @@ export default function NotulenEditor({
     if (!el) return;
     el.focus();
     document.execCommand("formatBlock", false, `<${tag}>`);
+    emitChange();
+  }
+
+  function applyTextCase(mode: "uppercase" | "lowercase" | "title" | "sentence") {
+    const el = editorRef.current;
+    if (!el) return;
+    el.focus();
+
+    const transform = (text: string) => {
+      if (mode === "uppercase") return text.toUpperCase();
+      if (mode === "lowercase") return text.toLowerCase();
+      if (mode === "title") {
+        return text
+          .toLowerCase()
+          .replace(/(^|[\s([{"'-])([a-zà-öø-ÿ])/g, (_, sep: string, ch: string) => sep + ch.toUpperCase());
+      }
+      // sentence case
+      return text
+        .toLowerCase()
+        .replace(/(^\s*|[.!?]\s+)([a-zà-öø-ÿ])/g, (_, sep: string, ch: string) => sep + ch.toUpperCase());
+    };
+
+    const selection = document.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed || !el.contains(selection.anchorNode)) {
+      return;
+    }
+
+    const selectedText = selection.toString();
+    if (!selectedText) return;
+    document.execCommand("insertText", false, transform(selectedText));
+    emitChange();
+  }
+
+  function getSelectedBlocks(): HTMLElement[] {
+    const el = editorRef.current;
+    if (!el) return [];
+
+    const blockTags = new Set(["P", "DIV", "H1", "H2", "H3", "LI", "BLOCKQUOTE"]);
+    const selection = document.getSelection();
+
+    if (selection && selection.rangeCount > 0 && el.contains(selection.anchorNode)) {
+      const range = selection.getRangeAt(0);
+      const allBlocks = Array.from(el.querySelectorAll<HTMLElement>("p, div, h1, h2, h3, li, blockquote"));
+      const matched = allBlocks.filter((block) => range.intersectsNode(block));
+      if (matched.length > 0) return matched;
+
+      let node: Node | null = selection.anchorNode;
+      while (node && node !== el) {
+        if (node instanceof HTMLElement && blockTags.has(node.tagName)) {
+          return [node];
+        }
+        node = node.parentNode;
+      }
+    }
+
+    const topBlocks = Array.from(el.children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && blockTags.has(child.tagName)
+    );
+    return topBlocks.length > 0 ? topBlocks : [el];
+  }
+
+  function handleSpacingChange(value: string) {
+    const el = editorRef.current;
+    if (!el || !value) return;
+    el.focus();
+
+    const blocks = getSelectedBlocks();
+    if (value.startsWith("lh:")) {
+      const lh = value.slice(3);
+      blocks.forEach((block) => {
+        if (block !== el) block.style.lineHeight = lh;
+      });
+    } else if (value.startsWith("mb:")) {
+      const mb = value.slice(3);
+      blocks.forEach((block) => {
+        if (block !== el) block.style.marginBottom = mb;
+      });
+    }
+
     emitChange();
   }
 
@@ -298,6 +377,54 @@ export default function NotulenEditor({
         <ToolbarButton title="Tambah indentasi (Tab)" onClick={() => exec("indent")}>
           <Indent className="w-3.5 h-3.5" />
         </ToolbarButton>
+
+        <Divider />
+
+        {/* Case transform */}
+        <select
+          aria-label="Format huruf besar atau kecil"
+          title="Ubah huruf besar / kecil pada teks yang diblok"
+          defaultValue=""
+          onChange={(e) => {
+            const val = e.target.value as "uppercase" | "lowercase" | "title" | "sentence" | "";
+            if (val) applyTextCase(val);
+            e.target.value = "";
+          }}
+          className="h-7 rounded-lg border border-surface-200 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-primary-300"
+        >
+          <option value="" disabled>
+            Aa
+          </option>
+          <option value="uppercase">HURUF BESAR</option>
+          <option value="lowercase">huruf kecil</option>
+          <option value="title">Kapital Awal Kata</option>
+          <option value="sentence">Awal kalimat</option>
+        </select>
+
+        {/* Line & paragraph spacing */}
+        <select
+          aria-label="Spasi paragraf"
+          title="Atur spasi baris dan jarak antar paragraf"
+          defaultValue=""
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val) handleSpacingChange(val);
+            e.target.value = "";
+          }}
+          className="h-7 rounded-lg border border-surface-200 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-primary-300"
+        >
+          <option value="" disabled>
+            Spasi
+          </option>
+          <option value="lh:1">Baris 1.0</option>
+          <option value="lh:1.15">Baris 1.15</option>
+          <option value="lh:1.5">Baris 1.5</option>
+          <option value="lh:2">Baris 2.0</option>
+          <option value="mb:0px">Paragraf 0 pt</option>
+          <option value="mb:6px">Paragraf 6 pt</option>
+          <option value="mb:12px">Paragraf 12 pt</option>
+          <option value="mb:18px">Paragraf 18 pt</option>
+        </select>
 
         <Divider />
 

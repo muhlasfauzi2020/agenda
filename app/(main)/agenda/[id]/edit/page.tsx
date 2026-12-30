@@ -311,20 +311,10 @@ export default function EditAgendaPage() {
             />
           </div>
           <div>
-            <label className="label">Notulen Rapat</label>
+            <label className="label">Isi Notulen</label>
             <NotulenEditor
               value={form.deskripsi}
               onChange={(html) => set("deskripsi", html)}
-            />
-          </div>
-          <div>
-            <label className="label">Catatan Tambahan Kegiatan</label>
-            <textarea
-              className="input min-h-[70px] resize-none"
-              placeholder="Contoh: Pakaian batik/korpri, membawa berkas rapat, dll."
-              value={form.catatan_lain}
-              onChange={(e) => set("catatan_lain", e.target.value)}
-              rows={2}
             />
           </div>
         </div>

@@ -10,7 +10,6 @@ import {
 import { isHtmlNotulen, notulenToDisplayHtml } from "@/lib/rich-text";
 import type {
   Agenda,
-  Catatan,
   Dokumentasi,
   KategoriAgenda,
   TindakLanjut,
@@ -25,11 +24,10 @@ export default async function AgendaDetailPrintPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ autoprint?: string; bagian?: string }>;
+  searchParams: Promise<{ autoprint?: string }>;
 }) {
   const { id } = await params;
-  const { autoprint, bagian } = await searchParams;
-  const isCatatanMode = bagian === "catatan";
+  const { autoprint } = await searchParams;
 
   const supabase = await createClient();
   const user = await getAuthenticatedUser(supabase);
@@ -38,7 +36,6 @@ export default async function AgendaDetailPrintPage({
   const [
     { data: agenda },
     { data: profile },
-    { data: catatan },
     { data: tindakLanjut },
     { data: dokumentasi },
   ] = await Promise.all([
@@ -56,11 +53,6 @@ export default async function AgendaDetailPrintPage({
       .eq("id", user.id)
       .maybeSingle(),
     supabase
-      .from("catatan")
-      .select("id, ringkasan, poin_penting, keputusan")
-      .eq("agenda_id", id)
-      .maybeSingle(),
-    supabase
       .from("tindak_lanjut")
       .select("id, deskripsi, disposisi_ke, deadline, status, foto_url")
       .eq("agenda_id", id)
@@ -75,7 +67,6 @@ export default async function AgendaDetailPrintPage({
   if (!agenda) notFound();
 
   const ag = agenda as Agenda;
-  const note = catatan as Catatan | null;
   const followUps = (tindakLanjut ?? []) as TindakLanjut[];
   const photos = (dokumentasi ?? []) as Dokumentasi[];
 
@@ -91,7 +82,7 @@ export default async function AgendaDetailPrintPage({
         <div className="max-w-[210mm] mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-bold text-slate-800">
-              {isCatatanMode ? "Cetak Catatan & Tindak Lanjut" : "Cetak Notulen Rapat"}
+              Cetak Isi Notulen
             </p>
             <p className="text-xs text-slate-500">
               Siap cetak A4 (210 × 297 mm) atau simpan sebagai PDF
@@ -104,7 +95,7 @@ export default async function AgendaDetailPrintPage({
       <main className="print-sheet mx-auto w-full max-w-[210mm] md:min-h-[297mm] md:my-6 bg-white md:border md:border-surface-200 md:rounded-xl md:shadow-card px-5 py-6 md:p-[12mm] print:max-w-none print:min-h-0 print:m-0 print:p-0 print:border-0 print:rounded-none print:shadow-none space-y-5">
         <header className="text-center border-b-2 border-slate-900 pb-3">
           <h1 className="font-display text-lg font-bold tracking-wide uppercase">
-            {isCatatanMode ? "CATATAN SETELAH KEGIATAN & TINDAK LANJUT" : "NOTULEN RAPAT"}
+            ISI NOTULEN
           </h1>
         </header>
 
@@ -170,7 +161,7 @@ export default async function AgendaDetailPrintPage({
         {ag.deskripsi && (
           <section className="space-y-1">
             <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-              Notulen Rapat
+              Isi Notulen
             </h2>
             {isHtmlNotulen(ag.deskripsi) ? (
               <div
@@ -182,28 +173,6 @@ export default async function AgendaDetailPrintPage({
                 {formatNotulenRapat(ag.deskripsi)}
               </p>
             )}
-          </section>
-        )}
-
-        {isCatatanMode && (
-          <section className="space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-              Catatan Setelah Kegiatan
-            </h2>
-            <div className="border border-slate-300 rounded p-3 text-xs space-y-2.5">
-              <div>
-                <p className="font-semibold text-slate-800">Ringkasan:</p>
-                <p className="whitespace-pre-line text-slate-700 mt-0.5">
-                  {note?.ringkasan?.trim() || "-"}
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-slate-800">Poin Penting:</p>
-                <p className="whitespace-pre-line text-slate-700 mt-0.5">
-                  {note?.poin_penting?.trim() || "-"}
-                </p>
-              </div>
-            </div>
           </section>
         )}
 

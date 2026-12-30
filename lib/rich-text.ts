@@ -66,7 +66,20 @@ function sanitizeStyle(rawStyle: string): string {
     } else if (prop === "text-decoration" && /^(none|underline|line-through|underline line-through)$/i.test(val)) {
       safeDecls.push(`text-decoration: ${val.toLowerCase()}`);
     } else if (
-      (prop === "margin-left" || prop === "padding-left") &&
+      prop === "text-transform" &&
+      /^(none|uppercase|lowercase|capitalize)$/i.test(val)
+    ) {
+      safeDecls.push(`text-transform: ${val.toLowerCase()}`);
+    } else if (
+      prop === "line-height" &&
+      /^(normal|\d+(\.\d+)?|\d+(\.\d+)?(px|rem|em|pt|%))$/.test(val)
+    ) {
+      safeDecls.push(`line-height: ${val}`);
+    } else if (
+      (prop === "margin-left" ||
+        prop === "padding-left" ||
+        prop === "margin-top" ||
+        prop === "margin-bottom") &&
       /^\d+(\.\d+)?(px|rem|em|pt)$/.test(val)
     ) {
       safeDecls.push(`${prop}: ${val}`);
