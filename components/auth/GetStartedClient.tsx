@@ -1,5 +1,13 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  applyFavicon,
+  DEFAULT_LOGO_PATH,
+  getStoredLogoUrl,
+  LOGO_UPDATED_EVENT,
+} from "@/lib/branding";
 import {
   ArrowDown,
   ArrowRight,
@@ -119,19 +127,38 @@ function AgendaIllustration() {
 }
 
 export default function GetStartedClient() {
+  const [logoUrl, setLogoUrl] = useState<string>(DEFAULT_LOGO_PATH);
+
+  useEffect(() => {
+    const stored = getStoredLogoUrl();
+    if (stored) {
+      setLogoUrl(stored);
+      applyFavicon(stored);
+    }
+
+    const onLogoUpdated = (event: Event) => {
+      const custom = event as CustomEvent<{ url: string | null }>;
+      setLogoUrl(custom.detail?.url || DEFAULT_LOGO_PATH);
+    };
+
+    window.addEventListener(LOGO_UPDATED_EVENT, onLogoUpdated);
+    return () => window.removeEventListener(LOGO_UPDATED_EVENT, onLogoUpdated);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-surface-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <Image
-              src="/logo-agendaku.png"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoUrl}
               alt="Logo AGENDAKU"
-              width={40}
-              height={40}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl shadow-card shrink-0"
-              priority
+              onError={() => {
+                if (logoUrl !== DEFAULT_LOGO_PATH) setLogoUrl(DEFAULT_LOGO_PATH);
+              }}
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl shadow-card object-contain bg-white p-0.5 shrink-0"
             />
             <div className="min-w-0">
               <span className="block font-display font-bold text-sm sm:text-lg text-slate-800 leading-tight">

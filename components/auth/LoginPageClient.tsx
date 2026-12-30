@@ -1,16 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, Loader2, LogIn, IdCard, KeyRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  applyFavicon,
+  DEFAULT_LOGO_PATH,
+  getStoredLogoUrl,
+  LOGO_UPDATED_EVENT,
+} from "@/lib/branding";
 
 export default function LoginPageClient() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [logoUrl, setLogoUrl] = useState<string>(DEFAULT_LOGO_PATH);
+
+  useEffect(() => {
+    const stored = getStoredLogoUrl();
+    if (stored) {
+      setLogoUrl(stored);
+      applyFavicon(stored);
+    }
+
+    const onLogoUpdated = (event: Event) => {
+      const custom = event as CustomEvent<{ url: string | null }>;
+      setLogoUrl(custom.detail?.url || DEFAULT_LOGO_PATH);
+    };
+
+    window.addEventListener(LOGO_UPDATED_EVENT, onLogoUpdated);
+    return () => window.removeEventListener(LOGO_UPDATED_EVENT, onLogoUpdated);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,13 +100,14 @@ export default function LoginPageClient() {
         <section className="w-full max-w-md sm:max-w-lg card p-5 md:p-7">
         <div className="text-center mb-6">
           <div className="mx-auto mb-3 w-fit">
-            <Image
-              src="/logo-agendaku.png"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoUrl}
               alt="Logo AGENDAKU"
-              width={56}
-              height={56}
-              className="w-14 h-14 rounded-2xl shadow-float"
-              priority
+              onError={() => {
+                if (logoUrl !== DEFAULT_LOGO_PATH) setLogoUrl(DEFAULT_LOGO_PATH);
+              }}
+              className="w-14 h-14 rounded-2xl shadow-float object-contain bg-white p-1"
             />
           </div>
           <h1 className="font-display text-2xl font-bold text-slate-800">AGENDAKU</h1>
