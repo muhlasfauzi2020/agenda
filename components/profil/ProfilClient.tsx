@@ -21,11 +21,16 @@ import {
   Camera,
   KeyRound,
   QrCode,
+  ImagePlus,
   Trash2,
   Upload,
 } from "lucide-react";
 import type { UserRole } from "@/types";
 import { compressImageFile } from "@/lib/upload-compression";
+import {
+  DEFAULT_LOGO_PATH,
+  setStoredLogoUrl,
+} from "@/lib/branding";
 
 interface Props {
   userId: string;
@@ -46,6 +51,7 @@ export default function ProfilClient({ userId, profile, email }: Props) {
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const signatureInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(profile?.name ?? "");
   const [jabatan, setJabatan] = useState(profile?.jabatan ?? "");
@@ -55,15 +61,22 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingSignature, setUploadingSignature] = useState(false);
   const [deletingSignature, setDeletingSignature] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [deletingLogo, setDeletingLogo] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [signatureError, setSignatureError] = useState("");
+  const [logoError, setLogoError] = useState("");
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
   const [avatarVisible, setAvatarVisible] = useState(true);
   const [signatureVersion, setSignatureVersion] = useState(Date.now());
   const [signatureVisible, setSignatureVisible] = useState(true);
   const [signaturePreviewUrl, setSignaturePreviewUrl] = useState<string | null>(null);
   const signaturePreviewRef = useRef<string | null>(null);
+  const [logoVersion, setLogoVersion] = useState(Date.now());
+  const [logoVisible, setLogoVisible] = useState(true);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const logoPreviewRef = useRef<string | null>(null);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -78,10 +91,17 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     .from("undangan")
     .getPublicUrl(`${userId}/profile-signature`).data.publicUrl;
 
+  const logoBaseUrl = supabase.storage
+    .from("undangan")
+    .getPublicUrl(`${userId}/app-logo`).data.publicUrl;
+
   useEffect(() => {
     return () => {
       if (signaturePreviewRef.current) {
         URL.revokeObjectURL(signaturePreviewRef.current);
+      }
+      if (logoPreviewRef.current) {
+        URL.revokeObjectURL(logoPreviewRef.current);
       }
     };
   }, []);
@@ -281,6 +301,92 @@ export default function ProfilClient({ userId, profile, email }: Props) {
       router.refresh();
     } finally {
       setDeletingSignature(false);
+    }
+  }
+
+  async function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0] ?? null;
+    if (!picked) return;
+
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+    if (!allowedTypes.includes(picked.type)) {
+      setLogoError("Format logo harus PNG, JPG, atau WEBP.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingLogo(true);
+    setLogoError("");
+
+    try {
+      const optimized = await compressImageFile(picked, {
+        maxWidth: 512,
+        maxHeight: 512,
+        quality: 0.92,
+        minBytes: 15 * 1024,
+        targetMaxBytes: 140 * 1024,
+        outputType: "image/png",
+        forceOutputType: true,
+      });
+
+      const { error } = await supabase.storage.from("undangan").upload(
+        `${userId}/app-logo`,
+        optimized.file,
+        {
+          cacheControl: "3600",
+          upsert: true,
+          contentType: optimized.file.type || "image/png",
+        }
+      );
+
+      if (error) {
+        setLogoError(error.message);
+        return;
+      }
+
+      if (logoPreviewRef.current) {
+        URL.revokeObjectURL(logoPreviewRef.current);
+      }
+      const nextPreview = URL.createObjectURL(optimized.file);
+      logoPreviewRef.current = nextPreview;
+      setLogoPreviewUrl(nextPreview);
+
+      const nextVersion = Date.now();
+      setLogoVisible(true);
+      setLogoVersion(nextVersion);
+      setStoredLogoUrl(`${logoBaseUrl}?v=${nextVersion}`);
+      router.refresh();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Gagal mengunggah logo aplikasi.";
+      setLogoError(message);
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleDeleteLogo() {
+    setDeletingLogo(true);
+    setLogoError("");
+    try {
+      const { error } = await supabase.storage
+        .from("undangan")
+        .remove([`${userId}/app-logo`]);
+      if (error) {
+        setLogoError(error.message);
+        return;
+      }
+      if (logoPreviewRef.current) {
+        URL.revokeObjectURL(logoPreviewRef.current);
+        logoPreviewRef.current = null;
+      }
+      setLogoPreviewUrl(null);
+      setLogoVisible(false);
+      setStoredLogoUrl(null);
+      router.refresh();
+    } finally {
+      setDeletingLogo(false);
     }
   }
 
@@ -513,6 +619,95 @@ export default function ProfilClient({ userId, profile, email }: Props) {
                 : signatureVisible
                 ? "Ganti Tanda Tangan Barcode"
                 : "Upload Tanda Tangan Barcode"}
+            </button>
+          </div>
+
+          <div className="pt-3 border-t border-surface-100 space-y-2.5">
+            <div className="flex items-center gap-1.5">
+              <ImagePlus className="w-4 h-4 text-primary-600" />
+              <p className="text-xs font-semibold text-slate-700">
+                Logo & Favicon Aplikasi
+              </p>
+            </div>
+            <p className="text-xs text-slate-500">
+              Unggah gambar logo (PNG/JPG/WEBP, disarankan persegi 1:1). Gambar ini akan dipakai sebagai logo sidebar dan favicon tab browser aplikasi.
+            </p>
+
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp"
+              className="hidden"
+              onChange={handleLogoChange}
+            />
+
+            <div className="inline-flex items-center gap-3 rounded-xl border border-surface-200 bg-white p-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={
+                  logoVisible
+                    ? logoPreviewUrl ?? `${logoBaseUrl}?v=${logoVersion}`
+                    : DEFAULT_LOGO_PATH
+                }
+                alt="Logo & favicon aplikasi"
+                className="h-14 w-14 rounded-lg object-contain bg-surface-50 p-1"
+                onLoad={() => {
+                  if (logoVisible && !logoPreviewUrl) {
+                    setStoredLogoUrl(`${logoBaseUrl}?v=${logoVersion}`);
+                  }
+                }}
+                onError={() => {
+                  if (!logoPreviewUrl && logoVisible) {
+                    setLogoVisible(false);
+                    setStoredLogoUrl(null);
+                  }
+                }}
+              />
+              <div className="text-xs text-slate-500">
+                <p className="font-semibold text-slate-700">
+                  {logoVisible ? "Logo kustom aktif" : "Logo default aplikasi"}
+                </p>
+                <p>Otomatis diterapkan ke logo & favicon</p>
+              </div>
+              {logoVisible && (
+                <button
+                  type="button"
+                  onClick={handleDeleteLogo}
+                  disabled={deletingLogo || uploadingLogo}
+                  className="btn-ghost text-red-500 p-2"
+                  title="Hapus logo kustom (kembali ke default)"
+                >
+                  {deletingLogo ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                </button>
+              )}
+            </div>
+
+            {logoError && (
+              <p className="text-xs text-red-500 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                {logoError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => logoInputRef.current?.click()}
+              disabled={uploadingLogo || deletingLogo}
+              className="btn-secondary w-full text-xs py-2"
+            >
+              {uploadingLogo ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Upload className="w-3.5 h-3.5 text-primary-600" />
+              )}
+              {uploadingLogo
+                ? "Mengunggah logo..."
+                : logoVisible
+                ? "Ganti Logo & Favicon"
+                : "Upload Logo & Favicon"}
             </button>
           </div>
 

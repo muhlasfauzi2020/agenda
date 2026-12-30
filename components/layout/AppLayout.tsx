@@ -17,6 +17,12 @@ import {
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { clearNonSensitiveCache } from "@/lib/client-cache";
+import {
+  applyFavicon,
+  DEFAULT_LOGO_PATH,
+  getStoredLogoUrl,
+  LOGO_UPDATED_EVENT,
+} from "@/lib/branding";
 
 const NAV_ITEMS = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", mobileLabel: "Dashboard" },
@@ -34,8 +40,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [collapsed, setCollapsed] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string>(DEFAULT_LOGO_PATH);
   const actionItem = NAV_ITEMS.find((item) => item.isAction);
   const isLogoutBusy = loggingOut;
+
+  useEffect(() => {
+    const stored = getStoredLogoUrl();
+    if (stored) {
+      setLogoUrl(stored);
+      applyFavicon(stored);
+    }
+
+    const onLogoUpdated = (event: Event) => {
+      const custom = event as CustomEvent<{ url: string | null }>;
+      const nextUrl = custom.detail?.url ?? null;
+      setLogoUrl(nextUrl || DEFAULT_LOGO_PATH);
+    };
+
+    window.addEventListener(LOGO_UPDATED_EVENT, onLogoUpdated);
+    return () => window.removeEventListener(LOGO_UPDATED_EVENT, onLogoUpdated);
+  }, []);
 
   useEffect(() => {
     try {
@@ -99,17 +123,38 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div
             className={cn(
               "rounded-2xl bg-gradient-to-br from-primary-600 to-primary-500 text-white shadow-card flex items-center",
-              collapsed ? "justify-center p-2.5" : "justify-between px-3.5 py-3"
+              collapsed ? "justify-center p-2.5 flex-col gap-2" : "justify-between px-3.5 py-3 gap-2"
             )}
           >
-            {!collapsed && (
-              <div className="min-w-0">
-                <h1 className="font-display text-base font-bold leading-tight tracking-wide">
-                  AGENDAKU
-                </h1>
-                <p className="text-[11px] text-primary-100 truncate">
-                  Agenda Kepala Sekolah
-                </p>
+            {collapsed ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={logoUrl}
+                alt="Logo AGENDAKU"
+                onError={() => {
+                  if (logoUrl !== DEFAULT_LOGO_PATH) setLogoUrl(DEFAULT_LOGO_PATH);
+                }}
+                className="w-8 h-8 rounded-xl bg-white/95 object-contain p-0.5 shadow-sm"
+              />
+            ) : (
+              <div className="flex items-center gap-2.5 min-w-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logoUrl}
+                  alt="Logo AGENDAKU"
+                  onError={() => {
+                    if (logoUrl !== DEFAULT_LOGO_PATH) setLogoUrl(DEFAULT_LOGO_PATH);
+                  }}
+                  className="w-9 h-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-sm shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1 className="font-display text-base font-bold leading-tight tracking-wide">
+                    AGENDAKU
+                  </h1>
+                  <p className="text-[11px] text-primary-100 truncate">
+                    Agenda Kepala Sekolah
+                  </p>
+                </div>
               </div>
             )}
             <button
