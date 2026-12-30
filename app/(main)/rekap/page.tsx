@@ -15,8 +15,8 @@ import {
 } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import RekapClient from '@/components/rekap/RekapClient';
-import { KATEGORI_LABELS } from '@/lib/utils';
-import type { Agenda, KategoriAgenda } from '@/types';
+import { KATEGORI_LABELS, KATEGORI_ORDER } from '@/lib/utils';
+import type { Agenda } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,13 +77,7 @@ export default async function RekapPage({
   const selesai = list.filter((a) => a.status === 'completed').length;
   const belum = total - selesai;
 
-  const CATEGORIES: KategoriAgenda[] = [
-    'rapat_sekolah',
-    'rapat_dinas',
-    'kegiatan_sekolah',
-    'kegiatan_eksternal',
-  ];
-  const perKategori = CATEGORIES.map((k) => ({
+  const perKategori = KATEGORI_ORDER.map((k) => ({
     key: k,
     name: KATEGORI_LABELS[k],
     total: list.filter((a) => a.kategori === k).length,

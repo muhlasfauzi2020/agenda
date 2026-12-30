@@ -1,4 +1,10 @@
-export type KategoriAgenda = "rapat_sekolah" | "rapat_dinas" | "kegiatan_sekolah" | "kegiatan_eksternal";
+export type KategoriAgenda =
+  | "rapat_dinas"
+  | "rapat_sekolah"
+  | "pelatihan"
+  | "sosialisasi"
+  | "kegiatan_dinas"
+  | "kegiatan_sekolah";
 
 export type StatusAgenda = "planned" | "completed";
 

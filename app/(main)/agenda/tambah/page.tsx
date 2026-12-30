@@ -53,7 +53,7 @@ export default function TambahAgendaPage() {
 
   const [form, setForm] = useState({
     judul: "",
-    kategori: "kegiatan_sekolah" as KategoriAgenda,
+    kategori: "rapat_dinas" as KategoriAgenda,
     tanggal_mulai: "",
     tanggal_selesai: "",
     lokasi: "",

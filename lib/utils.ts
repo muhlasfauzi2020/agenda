@@ -205,17 +205,21 @@ export function getGreeting(date = new Date()) {
 }
 
 export const KATEGORI_LABELS: Record<KategoriAgenda, string> = {
-  rapat_sekolah: "Rapat Sekolah",
   rapat_dinas: "Rapat Dinas",
+  rapat_sekolah: "Rapat Sekolah",
+  pelatihan: "Pelatihan",
+  sosialisasi: "Sosialisasi",
+  kegiatan_dinas: "Kegiatan Dinas",
   kegiatan_sekolah: "Kegiatan Sekolah",
-  kegiatan_eksternal: "Kegiatan Lainnya",
 };
 
 export const KATEGORI_ORDER: KategoriAgenda[] = [
-  "rapat_sekolah",
   "rapat_dinas",
+  "rapat_sekolah",
+  "pelatihan",
+  "sosialisasi",
+  "kegiatan_dinas",
   "kegiatan_sekolah",
-  "kegiatan_eksternal",
 ];
 
 export const KATEGORI_OPTIONS: { value: KategoriAgenda; label: string }[] = KATEGORI_ORDER.map(
@@ -226,10 +230,12 @@ export const KATEGORI_OPTIONS: { value: KategoriAgenda; label: string }[] = KATE
 );
 
 export const KATEGORI_COLORS: Record<KategoriAgenda, string> = {
-  rapat_sekolah: "bg-emerald-50 text-emerald-700 border border-emerald-200",
   rapat_dinas: "bg-sky-50 text-sky-700 border border-sky-200",
+  rapat_sekolah: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+  pelatihan: "bg-violet-50 text-violet-700 border border-violet-200",
+  sosialisasi: "bg-amber-50 text-amber-700 border border-amber-200",
+  kegiatan_dinas: "bg-indigo-50 text-indigo-700 border border-indigo-200",
   kegiatan_sekolah: "bg-primary-50 text-primary-700 border border-primary-200",
-  kegiatan_eksternal: "bg-amber-50 text-amber-700 border border-amber-200",
 };
 
 export const STATUS_LABELS: Record<StatusAgenda, string> = {
