@@ -20,6 +20,9 @@ import {
   School,
   Camera,
   KeyRound,
+  QrCode,
+  Trash2,
+  Upload,
 } from "lucide-react";
 import type { UserRole } from "@/types";
 import { compressImageFile } from "@/lib/upload-compression";
@@ -42,6 +45,7 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const supabase = createClient();
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const signatureInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(profile?.name ?? "");
   const [jabatan, setJabatan] = useState(profile?.jabatan ?? "");
@@ -49,10 +53,17 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const [namaSekolah, setNamaSekolah] = useState(profile?.nama_sekolah ?? "");
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingSignature, setUploadingSignature] = useState(false);
+  const [deletingSignature, setDeletingSignature] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [signatureError, setSignatureError] = useState("");
   const [avatarVersion, setAvatarVersion] = useState(Date.now());
   const [avatarVisible, setAvatarVisible] = useState(true);
+  const [signatureVersion, setSignatureVersion] = useState(Date.now());
+  const [signatureVisible, setSignatureVisible] = useState(true);
+  const [signaturePreviewUrl, setSignaturePreviewUrl] = useState<string | null>(null);
+  const signaturePreviewRef = useRef<string | null>(null);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -62,6 +73,18 @@ export default function ProfilClient({ userId, profile, email }: Props) {
   const avatarBaseUrl = supabase.storage
     .from("undangan")
     .getPublicUrl(`${userId}/profile-avatar`).data.publicUrl;
+
+  const signatureBaseUrl = supabase.storage
+    .from("undangan")
+    .getPublicUrl(`${userId}/profile-signature`).data.publicUrl;
+
+  useEffect(() => {
+    return () => {
+      if (signaturePreviewRef.current) {
+        URL.revokeObjectURL(signaturePreviewRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const cacheKey = `profile_${userId}`;
@@ -176,6 +199,88 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     } finally {
       setUploadingAvatar(false);
       e.target.value = "";
+    }
+  }
+
+  async function handleSignatureChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0] ?? null;
+    if (!picked) return;
+
+    const allowedTypes = ["image/jpeg", "image/png"];
+    if (!allowedTypes.includes(picked.type)) {
+      setSignatureError("Format tanda tangan barcode harus PNG atau JPG.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingSignature(true);
+    setSignatureError("");
+
+    try {
+      const optimized = await compressImageFile(picked, {
+        maxWidth: 600,
+        maxHeight: 300,
+        quality: 0.92,
+        minBytes: 15 * 1024,
+        targetMaxBytes: 120 * 1024,
+        outputType: "image/png",
+        forceOutputType: true,
+      });
+
+      const { error } = await supabase.storage.from("undangan").upload(
+        `${userId}/profile-signature`,
+        optimized.file,
+        {
+          cacheControl: "3600",
+          upsert: true,
+          contentType: optimized.file.type || "image/png",
+        }
+      );
+
+      if (error) {
+        setSignatureError(error.message);
+        return;
+      }
+
+      if (signaturePreviewRef.current) {
+        URL.revokeObjectURL(signaturePreviewRef.current);
+      }
+      const nextPreview = URL.createObjectURL(optimized.file);
+      signaturePreviewRef.current = nextPreview;
+      setSignaturePreviewUrl(nextPreview);
+      setSignatureVisible(true);
+      setSignatureVersion(Date.now());
+      router.refresh();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Gagal mengunggah tanda tangan barcode.";
+      setSignatureError(message);
+    } finally {
+      setUploadingSignature(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleDeleteSignature() {
+    setDeletingSignature(true);
+    setSignatureError("");
+    try {
+      const { error } = await supabase.storage
+        .from("undangan")
+        .remove([`${userId}/profile-signature`]);
+      if (error) {
+        setSignatureError(error.message);
+        return;
+      }
+      if (signaturePreviewRef.current) {
+        URL.revokeObjectURL(signaturePreviewRef.current);
+        signaturePreviewRef.current = null;
+      }
+      setSignaturePreviewUrl(null);
+      setSignatureVisible(false);
+      router.refresh();
+    } finally {
+      setDeletingSignature(false);
     }
   }
 
@@ -339,6 +444,77 @@ export default function ProfilClient({ userId, profile, email }: Props) {
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saved ? "Tersimpan" : "Simpan perubahan"}
           </button>
+
+          <div className="pt-3 border-t border-surface-100 space-y-2.5">
+            <div className="flex items-center gap-1.5">
+              <QrCode className="w-4 h-4 text-primary-600" />
+              <p className="text-xs font-semibold text-slate-700">
+                Tanda Tangan Barcode Digital
+              </p>
+            </div>
+            <p className="text-xs text-slate-500">
+              Unggah gambar tanda tangan barcode/QR digital (PNG/JPG). Gambar ini akan otomatis ditampilkan di bagian tanda tangan saat cetak atau simpan PDF.
+            </p>
+
+            <input
+              ref={signatureInputRef}
+              type="file"
+              accept=".png,.jpg,.jpeg"
+              className="hidden"
+              onChange={handleSignatureChange}
+            />
+
+            {signatureVisible && (
+              <div className="inline-flex items-center gap-3 rounded-xl border border-surface-200 bg-white p-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={signaturePreviewUrl ?? `${signatureBaseUrl}?v=${signatureVersion}`}
+                  alt="Tanda tangan barcode digital"
+                  className="h-20 max-w-[220px] object-contain"
+                  onError={() => {
+                    if (!signaturePreviewUrl) setSignatureVisible(false);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleDeleteSignature}
+                  disabled={deletingSignature || uploadingSignature}
+                  className="btn-ghost text-red-500 p-2"
+                  title="Hapus tanda tangan"
+                >
+                  {deletingSignature ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            {signatureError && (
+              <p className="text-xs text-red-500 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                {signatureError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => signatureInputRef.current?.click()}
+              disabled={uploadingSignature || deletingSignature}
+              className="btn-secondary w-full text-xs py-2"
+            >
+              {uploadingSignature ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Upload className="w-3.5 h-3.5 text-primary-600" />
+              )}
+              {uploadingSignature
+                ? "Mengunggah tanda tangan..."
+                : signatureVisible
+                ? "Ganti Tanda Tangan Barcode"
+                : "Upload Tanda Tangan Barcode"}
+            </button>
+          </div>
 
           <div className="pt-2 border-t border-surface-100">
             <button

@@ -118,6 +118,9 @@ export default async function AgendaPrintPage({
   const jabatan = profile?.jabatan?.trim() || "Kepala Sekolah";
   const nip = profile?.nip?.trim() || "-";
   const namaSekolah = profile?.nama_sekolah?.trim() || "-";
+  const signatureUrl = supabase.storage
+    .from("undangan")
+    .getPublicUrl(`${user.id}/profile-signature`).data.publicUrl;
 
   const fillerRows = list.length > 0 ? 2 : 4;
 
@@ -275,6 +278,7 @@ export default async function AgendaPrintPage({
           jabatan={jabatan}
           nip={nip}
           tanggalCetak={formatTanggal(new Date().toISOString(), "d MMMM yyyy")}
+          signatureUrl={signatureUrl}
         />
       </main>
     </div>

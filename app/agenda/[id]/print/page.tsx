@@ -27,10 +27,11 @@ export default async function AgendaDetailPrintPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ autoprint?: string }>;
+  searchParams: Promise<{ autoprint?: string; bagian?: string }>;
 }) {
   const { id } = await params;
-  const { autoprint } = await searchParams;
+  const { autoprint, bagian } = await searchParams;
+  const isCatatanMode = bagian === "catatan";
 
   const supabase = await createClient();
   const user = await getAuthenticatedUser(supabase);
@@ -84,6 +85,9 @@ export default async function AgendaDetailPrintPage({
   const jabatan = profile?.jabatan?.trim() || "Kepala Sekolah";
   const nip = profile?.nip?.trim() || "-";
   const sekolah = profile?.nama_sekolah?.trim() || "-";
+  const signatureUrl = supabase.storage
+    .from("undangan")
+    .getPublicUrl(`${user.id}/profile-signature`).data.publicUrl;
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -93,7 +97,7 @@ export default async function AgendaDetailPrintPage({
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-bold text-slate-800">
-              Cetak Laporan Kegiatan
+              {isCatatanMode ? "Cetak Catatan & Tindak Lanjut" : "Cetak Notulen Rapat"}
             </p>
             <p className="text-xs text-slate-500">
               Siap cetak A4 atau simpan sebagai PDF
@@ -106,7 +110,7 @@ export default async function AgendaDetailPrintPage({
       <main className="print-sheet max-w-4xl mx-auto px-5 py-6 print:px-0 print:py-0 space-y-5">
         <header className="text-center border-b-2 border-slate-900 pb-3">
           <h1 className="font-display text-lg font-bold tracking-wide uppercase">
-            LAPORAN KEGIATAN
+            {isCatatanMode ? "CATATAN SETELAH KEGIATAN & TINDAK LANJUT" : "NOTULEN RAPAT / KEGIATAN"}
           </h1>
           {sekolah !== "-" && (
             <p className="text-xs font-semibold uppercase text-slate-700 mt-0.5">
@@ -196,31 +200,33 @@ export default async function AgendaDetailPrintPage({
           </section>
         )}
 
-        <section className="space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-            Catatan Setelah Kegiatan
-          </h2>
-          <div className="border border-slate-300 rounded p-3 text-xs space-y-2.5">
-            <div>
-              <p className="font-semibold text-slate-800">Ringkasan:</p>
-              <p className="whitespace-pre-line text-slate-700 mt-0.5">
-                {note?.ringkasan?.trim() || "-"}
-              </p>
+        {isCatatanMode && (
+          <section className="space-y-2">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
+              Catatan Setelah Kegiatan
+            </h2>
+            <div className="border border-slate-300 rounded p-3 text-xs space-y-2.5">
+              <div>
+                <p className="font-semibold text-slate-800">Ringkasan:</p>
+                <p className="whitespace-pre-line text-slate-700 mt-0.5">
+                  {note?.ringkasan?.trim() || "-"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-800">Poin Penting:</p>
+                <p className="whitespace-pre-line text-slate-700 mt-0.5">
+                  {note?.poin_penting?.trim() || "-"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-800">Rencana Tindak Lanjut:</p>
+                <p className="whitespace-pre-line text-slate-700 mt-0.5">
+                  {note?.keputusan?.trim() || "-"}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="font-semibold text-slate-800">Poin Penting:</p>
-              <p className="whitespace-pre-line text-slate-700 mt-0.5">
-                {note?.poin_penting?.trim() || "-"}
-              </p>
-            </div>
-            <div>
-              <p className="font-semibold text-slate-800">Rencana Tindak Lanjut:</p>
-              <p className="whitespace-pre-line text-slate-700 mt-0.5">
-                {note?.keputusan?.trim() || "-"}
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
@@ -296,6 +302,7 @@ export default async function AgendaDetailPrintPage({
           jabatan={jabatan}
           nip={nip}
           tanggalCetak={formatTanggal(new Date().toISOString(), "d MMMM yyyy")}
+          signatureUrl={signatureUrl}
         />
       </main>
     </div>
