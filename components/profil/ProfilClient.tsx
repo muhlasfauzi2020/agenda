@@ -28,6 +28,7 @@ import {
 import type { UserRole } from "@/types";
 import { compressImageFile } from "@/lib/upload-compression";
 import {
+  createSquareLogoPng,
   DEFAULT_LOGO_PATH,
   setStoredLogoUrl,
 } from "@/lib/branding";
@@ -319,23 +320,15 @@ export default function ProfilClient({ userId, profile, email }: Props) {
     setLogoError("");
 
     try {
-      const optimized = await compressImageFile(picked, {
-        maxWidth: 512,
-        maxHeight: 512,
-        quality: 0.92,
-        minBytes: 15 * 1024,
-        targetMaxBytes: 140 * 1024,
-        outputType: "image/png",
-        forceOutputType: true,
-      });
+      const squareLogo = await createSquareLogoPng(picked, 512);
 
       const { error } = await supabase.storage.from("undangan").upload(
         `${userId}/app-logo`,
-        optimized.file,
+        squareLogo,
         {
           cacheControl: "3600",
           upsert: true,
-          contentType: optimized.file.type || "image/png",
+          contentType: "image/png",
         }
       );
 
@@ -347,7 +340,7 @@ export default function ProfilClient({ userId, profile, email }: Props) {
       if (logoPreviewRef.current) {
         URL.revokeObjectURL(logoPreviewRef.current);
       }
-      const nextPreview = URL.createObjectURL(optimized.file);
+      const nextPreview = URL.createObjectURL(squareLogo);
       logoPreviewRef.current = nextPreview;
       setLogoPreviewUrl(nextPreview);
 

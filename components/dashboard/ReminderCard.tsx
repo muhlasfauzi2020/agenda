@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, BellRing, CheckCircle2 } from "lucide-react";
+import { DEFAULT_FAVICON_PATH, getStoredLogoUrl } from "@/lib/branding";
 
 interface Props {
   plannedTodayCount: number;
@@ -40,14 +41,15 @@ export default function ReminderCard({
           : "Pengingat AGENDAKU aktif.";
 
       try {
+        const iconUrl = getStoredLogoUrl() || DEFAULT_FAVICON_PATH;
         if ("serviceWorker" in navigator) {
           const reg = await navigator.serviceWorker.ready;
           await reg.showNotification("Pengingat AGENDAKU", {
             body,
-            icon: "/icons/agendaku-192.png",
+            icon: iconUrl,
           });
         } else {
-          new Notification("Pengingat AGENDAKU", { body, icon: "/icons/agendaku-192.png" });
+          new Notification("Pengingat AGENDAKU", { body, icon: iconUrl });
         }
         setNotified(true);
       } catch {

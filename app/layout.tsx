@@ -202,6 +202,15 @@ const faviconSyncScript = `
       link.setAttribute("data-agendaku-dynamic-icon", "1");
       head.appendChild(link);
     }
+    var oldManifests = head.querySelectorAll('link[rel="manifest"]');
+    for (var k = 0; k < oldManifests.length; k++) {
+      if (oldManifests[k].parentNode) oldManifests[k].parentNode.removeChild(oldManifests[k]);
+    }
+    var manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = "/api/manifest?logo=" + encodeURIComponent(logoUrl);
+    manifestLink.setAttribute("data-agendaku-dynamic-manifest", "1");
+    head.appendChild(manifestLink);
   } catch (_) {}
 })();
 `;
