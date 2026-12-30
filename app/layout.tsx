@@ -181,6 +181,31 @@ const runtimeRecoveryScript = `
 })();
 `;
 
+const faviconSyncScript = `
+(function () {
+  try {
+    var logoUrl = localStorage.getItem("agendaku_custom_logo_url");
+    if (!logoUrl || !logoUrl.trim()) return;
+    logoUrl = logoUrl.trim();
+    var head = document.head;
+    if (!head) return;
+    var oldLinks = head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[data-agendaku-dynamic-icon="1"]');
+    for (var i = 0; i < oldLinks.length; i++) {
+      if (oldLinks[i].parentNode) oldLinks[i].parentNode.removeChild(oldLinks[i]);
+    }
+    var rels = ["icon", "shortcut icon", "apple-touch-icon"];
+    for (var j = 0; j < rels.length; j++) {
+      var link = document.createElement("link");
+      link.rel = rels[j];
+      link.type = "image/png";
+      link.href = logoUrl;
+      link.setAttribute("data-agendaku-dynamic-icon", "1");
+      head.appendChild(link);
+    }
+  } catch (_) {}
+})();
+`;
+
 export const metadata: Metadata = {
   title: {
     default: "AGENDAKU",
@@ -210,6 +235,7 @@ export default function RootLayout({
     <html lang="id">
       <body className={`${bodyFont.variable} ${displayFont.variable}`}>
         <script id="runtime-recovery" dangerouslySetInnerHTML={{ __html: runtimeRecoveryScript }} />
+        <script id="favicon-sync" dangerouslySetInnerHTML={{ __html: faviconSyncScript }} />
         <PWAProvider>{children}</PWAProvider>
       </body>
     </html>

@@ -13,30 +13,32 @@ export function getStoredLogoUrl(): string | null {
   }
 }
 
+function replaceIconLink(rel: string, href: string, type = "image/png", sizes?: string) {
+  const link = document.createElement("link");
+  link.rel = rel;
+  link.type = type;
+  if (sizes) link.sizes = sizes;
+  link.href = href;
+  link.setAttribute("data-agendaku-dynamic-icon", "1");
+  document.head.appendChild(link);
+}
+
 export function applyFavicon(url: string | null) {
-  if (typeof document === "undefined") return;
-  const href = url && url.trim() ? url.trim() : DEFAULT_FAVICON_PATH;
-  const appleHref = url && url.trim() ? url.trim() : "/apple-icon.png";
+  if (typeof document === "undefined" || !document.head) return;
 
-  const updateLink = (rel: string, nextHref: string, type?: string) => {
-    let links = Array.from(
-      document.querySelectorAll<HTMLLinkElement>(`link[rel="${rel}"]`)
-    );
-    if (links.length === 0) {
-      const link = document.createElement("link");
-      link.rel = rel;
-      if (type) link.type = type;
-      document.head.appendChild(link);
-      links = [link];
-    }
-    for (const link of links) {
-      link.href = nextHref;
-    }
-  };
+  const cleanUrl = url && url.trim() ? url.trim() : null;
+  const iconHref = cleanUrl || DEFAULT_FAVICON_PATH;
+  const appleHref = cleanUrl || "/apple-icon.png";
 
-  updateLink("icon", href, url ? undefined : "image/png");
-  updateLink("shortcut icon", href, url ? undefined : "image/png");
-  updateLink("apple-touch-icon", appleHref);
+  // Remove existing icon links so Chrome/Edge immediately re-fetch and repaint the tab favicon
+  const existing = document.head.querySelectorAll(
+    'link[rel~="icon"], link[rel="apple-touch-icon"], link[data-agendaku-dynamic-icon="1"]'
+  );
+  existing.forEach((node) => node.parentNode?.removeChild(node));
+
+  replaceIconLink("icon", iconHref, "image/png", cleanUrl ? undefined : "192x192");
+  replaceIconLink("shortcut icon", iconHref, "image/png");
+  replaceIconLink("apple-touch-icon", appleHref, "image/png", cleanUrl ? undefined : "180x180");
 }
 
 export function setStoredLogoUrl(url: string | null) {
