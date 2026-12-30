@@ -184,6 +184,63 @@ export default function EditAgendaPage() {
 
         <div className="card space-y-4">
           <div>
+            <label className="label">Apakah ada undangan?</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((f) => ({
+                    ...f,
+                    ada_undangan: false,
+                    nomor_undangan: "",
+                    tanggal_surat: "",
+                  }))
+                }
+                className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+                  !form.ada_undangan
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                }`}
+              >
+                Tidak Ada Undangan
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, ada_undangan: true }))}
+                className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+                  form.ada_undangan
+                    ? "bg-primary-500 text-white border-primary-500"
+                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
+                }`}
+              >
+                Ada Undangan
+              </button>
+            </div>
+          </div>
+          {form.ada_undangan && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="label">Nomor Surat</label>
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="Contoh: 421.3/125/SMAN1/2026"
+                  value={form.nomor_undangan}
+                  onChange={(e) => set("nomor_undangan", e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Tanggal Surat</label>
+                <input
+                  type="date"
+                  className="input"
+                  value={form.tanggal_surat}
+                  onChange={(e) => set("tanggal_surat", e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+          <div>
             <label className="label">Nama Kegiatan</label>
             <input
               type="text"
@@ -255,12 +312,12 @@ export default function EditAgendaPage() {
           <div>
             <label className="label">Notulen Rapat</label>
             <textarea
-              className="input min-h-[110px] resize-y"
+              className="input min-h-[220px] resize-y"
               placeholder="Contoh: 1. Pembukaan 2. Pembahasan jadwal 3. Kesimpulan (otomatis dipisah per baris)"
               value={form.deskripsi}
               onChange={(e) => set("deskripsi", e.target.value)}
               onBlur={(e) => set("deskripsi", formatNotulenRapat(e.target.value))}
-              rows={4}
+              rows={9}
             />
           </div>
           <div>
@@ -273,63 +330,6 @@ export default function EditAgendaPage() {
               rows={2}
             />
           </div>
-          <div>
-            <label className="label">Apakah ada undangan?</label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setForm((f) => ({
-                    ...f,
-                    ada_undangan: false,
-                    nomor_undangan: "",
-                    tanggal_surat: "",
-                  }))
-                }
-                className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                  !form.ada_undangan
-                    ? "bg-primary-500 text-white border-primary-500"
-                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
-                }`}
-              >
-                Tidak Ada Undangan
-              </button>
-              <button
-                type="button"
-                onClick={() => setForm((f) => ({ ...f, ada_undangan: true }))}
-                className={`rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${
-                  form.ada_undangan
-                    ? "bg-primary-500 text-white border-primary-500"
-                    : "bg-white text-slate-600 border-surface-200 hover:border-primary-200"
-                }`}
-              >
-                Ada Undangan
-              </button>
-            </div>
-          </div>
-          {form.ada_undangan && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="label">Nomor Surat</label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder="Contoh: 421.3/125/SMAN1/2026"
-                  value={form.nomor_undangan}
-                  onChange={(e) => set("nomor_undangan", e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="label">Tanggal Surat</label>
-                <input
-                  type="date"
-                  className="input"
-                  value={form.tanggal_surat}
-                  onChange={(e) => set("tanggal_surat", e.target.value)}
-                />
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="card">

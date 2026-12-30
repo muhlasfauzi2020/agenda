@@ -239,7 +239,7 @@ export default async function AgendaDetailPage({
             </div>
 
             <div className="card animate-slide-up animate-stagger-4">
-              <p className="section-title">Tindak Lanjut Kegiatan</p>
+              <p className="section-title">Rencana Tindak Lanjut</p>
               <TindakLanjutSection
                 agendaId={ag.id}
                 items={(tindakLanjut ?? []) as TindakLanjut[]}

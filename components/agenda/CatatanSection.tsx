@@ -21,7 +21,6 @@ export default function CatatanSection({
   const [form, setForm] = useState({
     ringkasan:    catatan?.ringkasan    ?? '',
     poin_penting: catatan?.poin_penting ?? '',
-    keputusan:    catatan?.keputusan    ?? '',
   });
 
   async function handleSave() {
@@ -41,7 +40,6 @@ export default function CatatanSection({
       <div className="space-y-3">
         {catatan.ringkasan && <NoteField label="Ringkasan" value={catatan.ringkasan} />}
         {catatan.poin_penting && <NoteField label="Poin Penting" value={catatan.poin_penting} />}
-        {catatan.keputusan && <NoteField label="Rencana Tindak Lanjut" value={catatan.keputusan} />}
         <button onClick={() => setEditing(true)} className="btn-ghost text-primary-600 text-xs -ml-1">
           <Edit3 className="w-3.5 h-3.5" /> Edit Catatan
         </button>
@@ -55,8 +53,6 @@ export default function CatatanSection({
         value={form.ringkasan} onChange={v => setForm(f => ({ ...f, ringkasan: v }))} />
       <Textarea label="Poin Penting" placeholder="Poin-poin penting yang dibahas..."
         value={form.poin_penting} onChange={v => setForm(f => ({ ...f, poin_penting: v }))} />
-      <Textarea label="Rencana Tindak Lanjut" placeholder="Rencana tindak lanjut yang akan dijalankan..."
-        value={form.keputusan} onChange={v => setForm(f => ({ ...f, keputusan: v }))} />
 
       <div className="flex gap-2 pt-1">
         <button onClick={handleSave} disabled={loading} className="btn-primary flex-1">

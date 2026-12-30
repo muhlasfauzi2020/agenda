@@ -326,132 +326,6 @@ export default function TambahAgendaPage() {
       <form onSubmit={handleSubmit} className="mx-auto w-full max-w-5xl px-4 md:px-6 pt-4 md:pt-5 pb-8 space-y-4">
         {error && <div className="bg-red-50 text-red-600 text-sm rounded-xl p-3">{error}</div>}
 
-        <div className="card space-y-4">
-          <p className="section-title">Informasi Kegiatan</p>
-
-          <div>
-            <label className="label">
-              Nama Kegiatan <span className="text-red-400">*</span>
-            </label>
-            <input
-              type="text"
-              className="input"
-              placeholder="Contoh: Rapat Koordinasi Guru"
-              value={form.judul}
-              onChange={(e) => set("judul", e.target.value)}
-              required
-            />
-          </div>
-
-          <div>
-            <label className="label">
-              Kategori <span className="text-red-400">*</span>
-            </label>
-            <select
-              className="input"
-              value={form.kategori}
-              onChange={(e) => set("kategori", e.target.value)}
-            >
-              {KATEGORI_OPTS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="label">
-                Mulai (WIB) <span className="text-red-400">*</span>
-              </label>
-              <input
-                type="datetime-local"
-                className="input"
-                value={form.tanggal_mulai}
-                onChange={(e) => set("tanggal_mulai", e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className="label">
-                Selesai (WIB) <span className="text-red-400">*</span>
-              </label>
-              <input
-                type="datetime-local"
-                className="input"
-                value={form.tanggal_selesai}
-                onChange={(e) => set("tanggal_selesai", e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          {conflicts.length > 0 && (
-            <div className="rounded-xl border border-accent-200 bg-accent-50 p-3 text-xs text-accent-800 space-y-1">
-              <p className="font-semibold flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-accent-600 shrink-0" />
-                Terdeteksi {conflicts.length} jadwal yang waktunya beririsan:
-              </p>
-              {conflicts.map((item) => (
-                <p key={item.id} className="text-accent-700 pl-5">
-                  • {item.judul} ({formatTanggal(item.tanggal_mulai, "d MMM")}, {formatWaktu(item.tanggal_mulai)}–{formatWaktu(item.tanggal_selesai)})
-                </p>
-              ))}
-            </div>
-          )}
-
-          <div>
-            <label className="label flex items-center gap-1.5">
-              <Repeat className="w-3.5 h-3.5 text-primary-500" />
-              Pengulangan Jadwal
-            </label>
-            <select
-              className="input"
-              value={repeatMode}
-              onChange={(e) => setRepeatMode(e.target.value as RepeatMode)}
-            >
-              <option value="none">Tidak berulang (1 kali)</option>
-              <option value="weekly_4">Ulangi mingguan (4 pertemuan)</option>
-              <option value="monthly_3">Ulangi bulanan (3 pertemuan)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="label">Lokasi</label>
-            <input
-              type="text"
-              className="input"
-              placeholder="Ruang rapat, Aula, dll."
-              value={form.lokasi}
-              onChange={(e) => set("lokasi", e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="label">Notulen Rapat</label>
-            <textarea
-              className="input min-h-[110px] resize-y"
-              placeholder="Contoh: 1. Pembukaan 2. Pembahasan jadwal 3. Kesimpulan (otomatis dipisah per baris)"
-              value={form.deskripsi}
-              onChange={(e) => set("deskripsi", e.target.value)}
-              onBlur={(e) => set("deskripsi", formatNotulenRapat(e.target.value))}
-              rows={4}
-            />
-          </div>
-
-          <div>
-            <label className="label">Catatan Tambahan Kegiatan</label>
-            <textarea
-              className="input min-h-[70px] resize-none"
-              placeholder="Contoh: Pakaian batik/korpri, membawa berkas rapat, dll."
-              value={form.catatan_lain}
-              onChange={(e) => set("catatan_lain", e.target.value)}
-              rows={2}
-            />
-          </div>
-        </div>
-
         <div className="card space-y-3">
           <p className="section-title mb-1">Undangan</p>
           <div>
@@ -567,6 +441,132 @@ export default function TambahAgendaPage() {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="card space-y-4">
+          <p className="section-title">Informasi Kegiatan</p>
+
+          <div>
+            <label className="label">
+              Nama Kegiatan <span className="text-red-400">*</span>
+            </label>
+            <input
+              type="text"
+              className="input"
+              placeholder="Contoh: Rapat Koordinasi Guru"
+              value={form.judul}
+              onChange={(e) => set("judul", e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="label">
+              Kategori <span className="text-red-400">*</span>
+            </label>
+            <select
+              className="input"
+              value={form.kategori}
+              onChange={(e) => set("kategori", e.target.value)}
+            >
+              {KATEGORI_OPTS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label">
+                Mulai (WIB) <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="datetime-local"
+                className="input"
+                value={form.tanggal_mulai}
+                onChange={(e) => set("tanggal_mulai", e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="label">
+                Selesai (WIB) <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="datetime-local"
+                className="input"
+                value={form.tanggal_selesai}
+                onChange={(e) => set("tanggal_selesai", e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          {conflicts.length > 0 && (
+            <div className="rounded-xl border border-accent-200 bg-accent-50 p-3 text-xs text-accent-800 space-y-1">
+              <p className="font-semibold flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-accent-600 shrink-0" />
+                Terdeteksi {conflicts.length} jadwal yang waktunya beririsan:
+              </p>
+              {conflicts.map((item) => (
+                <p key={item.id} className="text-accent-700 pl-5">
+                  • {item.judul} ({formatTanggal(item.tanggal_mulai, "d MMM")}, {formatWaktu(item.tanggal_mulai)}–{formatWaktu(item.tanggal_selesai)})
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div>
+            <label className="label flex items-center gap-1.5">
+              <Repeat className="w-3.5 h-3.5 text-primary-500" />
+              Pengulangan Jadwal
+            </label>
+            <select
+              className="input"
+              value={repeatMode}
+              onChange={(e) => setRepeatMode(e.target.value as RepeatMode)}
+            >
+              <option value="none">Tidak berulang (1 kali)</option>
+              <option value="weekly_4">Ulangi mingguan (4 pertemuan)</option>
+              <option value="monthly_3">Ulangi bulanan (3 pertemuan)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="label">Lokasi</label>
+            <input
+              type="text"
+              className="input"
+              placeholder="Ruang rapat, Aula, dll."
+              value={form.lokasi}
+              onChange={(e) => set("lokasi", e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="label">Notulen Rapat</label>
+            <textarea
+              className="input min-h-[220px] resize-y"
+              placeholder="Contoh: 1. Pembukaan 2. Pembahasan jadwal 3. Kesimpulan (otomatis dipisah per baris)"
+              value={form.deskripsi}
+              onChange={(e) => set("deskripsi", e.target.value)}
+              onBlur={(e) => set("deskripsi", formatNotulenRapat(e.target.value))}
+              rows={9}
+            />
+          </div>
+
+          <div>
+            <label className="label">Catatan Tambahan Kegiatan</label>
+            <textarea
+              className="input min-h-[70px] resize-none"
+              placeholder="Contoh: Pakaian batik/korpri, membawa berkas rapat, dll."
+              value={form.catatan_lain}
+              onChange={(e) => set("catatan_lain", e.target.value)}
+              rows={2}
+            />
+          </div>
         </div>
 
         <div className="card space-y-3">

@@ -6,19 +6,16 @@ import {
   formatTanggal,
   formatWaktu,
   KATEGORI_LABELS,
-  STATUS_LABELS,
 } from "@/lib/utils";
 import type {
   Agenda,
   Catatan,
   Dokumentasi,
   KategoriAgenda,
-  StatusAgenda,
   TindakLanjut,
 } from "@/types";
 import PrintActions from "@/components/agenda/PrintActions";
 import AutoPrintTrigger from "@/components/agenda/AutoPrintTrigger";
-import PrintSignatureBlock from "@/components/agenda/PrintSignatureBlock";
 
 export const dynamic = "force-dynamic";
 
@@ -84,10 +81,6 @@ export default async function AgendaDetailPrintPage({
   const nama = profile?.name?.trim() || user.email?.split("@")[0] || "-";
   const jabatan = profile?.jabatan?.trim() || "Kepala Sekolah";
   const nip = profile?.nip?.trim() || "-";
-  const sekolah = profile?.nama_sekolah?.trim() || "-";
-  const signatureUrl = supabase.storage
-    .from("undangan")
-    .getPublicUrl(`${user.id}/profile-signature`).data.publicUrl;
 
   return (
     <div className="min-h-screen bg-surface-50 text-slate-900 print:bg-white">
@@ -110,13 +103,8 @@ export default async function AgendaDetailPrintPage({
       <main className="print-sheet mx-auto w-full max-w-[210mm] md:min-h-[297mm] md:my-6 bg-white md:border md:border-surface-200 md:rounded-xl md:shadow-card px-5 py-6 md:p-[12mm] print:max-w-none print:min-h-0 print:m-0 print:p-0 print:border-0 print:rounded-none print:shadow-none space-y-5">
         <header className="text-center border-b-2 border-slate-900 pb-3">
           <h1 className="font-display text-lg font-bold tracking-wide uppercase">
-            {isCatatanMode ? "CATATAN SETELAH KEGIATAN & TINDAK LANJUT" : "NOTULEN RAPAT / KEGIATAN"}
+            {isCatatanMode ? "CATATAN SETELAH KEGIATAN & TINDAK LANJUT" : "NOTULEN RAPAT"}
           </h1>
-          {sekolah !== "-" && (
-            <p className="text-xs font-semibold uppercase text-slate-700 mt-0.5">
-              {sekolah}
-            </p>
-          )}
         </header>
 
         <section className="text-xs space-y-1.5">
@@ -126,12 +114,9 @@ export default async function AgendaDetailPrintPage({
             <span className="font-semibold">{ag.judul}</span>
           </div>
           <div className="print-identity-row">
-            <span className="font-semibold">Kategori / Status</span>
+            <span className="font-semibold">Kategori</span>
             <span>:</span>
-            <span>
-              {KATEGORI_LABELS[ag.kategori as KategoriAgenda]} •{" "}
-              {STATUS_LABELS[ag.status as StatusAgenda]}
-            </span>
+            <span>{KATEGORI_LABELS[ag.kategori as KategoriAgenda]}</span>
           </div>
           <div className="print-identity-row">
             <span className="font-semibold">Hari / Tanggal</span>
@@ -165,16 +150,19 @@ export default async function AgendaDetailPrintPage({
             </div>
           )}
           <div className="print-identity-row">
-            <span className="font-semibold">Penanggung Jawab</span>
+            <span className="font-semibold">Penginput Notulen</span>
             <span>:</span>
-            <span>
-              {nama} ({jabatan})
-            </span>
+            <span>{nama}</span>
           </div>
           <div className="print-identity-row">
             <span className="font-semibold">NIP</span>
             <span>:</span>
             <span>{nip}</span>
+          </div>
+          <div className="print-identity-row">
+            <span className="font-semibold">Jabatan</span>
+            <span>:</span>
+            <span>{jabatan}</span>
           </div>
         </section>
 
@@ -185,17 +173,6 @@ export default async function AgendaDetailPrintPage({
             </h2>
             <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
               {formatNotulenRapat(ag.deskripsi)}
-            </p>
-          </section>
-        )}
-
-        {ag.catatan_lain && (
-          <section className="space-y-1">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-              Catatan Tambahan Kegiatan
-            </h2>
-            <p className="text-xs leading-relaxed border border-slate-300 rounded p-2.5 whitespace-pre-line">
-              {ag.catatan_lain}
             </p>
           </section>
         )}
@@ -218,19 +195,13 @@ export default async function AgendaDetailPrintPage({
                   {note?.poin_penting?.trim() || "-"}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-800">Rencana Tindak Lanjut:</p>
-                <p className="whitespace-pre-line text-slate-700 mt-0.5">
-                  {note?.keputusan?.trim() || "-"}
-                </p>
-              </div>
             </div>
           </section>
         )}
 
         <section className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">
-            Tindak Lanjut Kegiatan
+            Rencana Tindak Lanjut
           </h2>
           {followUps.length === 0 ? (
             <p className="text-xs text-slate-500 italic">Belum ada item tindak lanjut.</p>
@@ -296,14 +267,6 @@ export default async function AgendaDetailPrintPage({
             </div>
           </section>
         )}
-
-        <PrintSignatureBlock
-          nama={nama}
-          jabatan={jabatan}
-          nip={nip}
-          tanggalCetak={formatTanggal(new Date().toISOString(), "d MMMM yyyy")}
-          signatureUrl={signatureUrl}
-        />
       </main>
     </div>
   );
