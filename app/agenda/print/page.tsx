@@ -126,12 +126,24 @@ export default async function AgendaPrintPage({
 
   return (
     <div className="min-h-screen bg-surface-50 print:bg-white">
-      <main className="mx-auto w-full max-w-6xl px-4 py-4 md:px-6 md:py-6 print:max-w-none print:px-0 print:py-0">
-        <PrintActions />
+      <AutoPrintTrigger enabled={autoprint === "1"} />
 
-        <AutoPrintTrigger enabled={autoprint === "1"} />
+      <div className="print:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-surface-200 px-4 py-3">
+        <div className="max-w-[210mm] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-bold text-slate-800">
+              Cetak Rekap Agenda
+            </p>
+            <p className="text-xs text-slate-500">
+              Siap cetak A4 (210 × 297 mm) atau simpan sebagai PDF
+            </p>
+          </div>
+          <PrintActions />
+        </div>
+      </div>
 
-        <section className="print-sheet mt-3 md:mt-4 bg-white border border-surface-200 rounded-2xl p-5 md:p-7 shadow-card print:mt-0 print:border-0 print:rounded-none print:p-0 print:shadow-none">
+      <main className="mx-auto w-full max-w-[210mm] px-4 py-4 md:px-0 md:py-6 print:max-w-none print:px-0 print:py-0">
+        <section className="print-sheet md:min-h-[297mm] bg-white border border-surface-200 rounded-xl p-5 md:p-[12mm] shadow-card print:min-h-0 print:border-0 print:rounded-none print:p-0 print:shadow-none">
           <header className="mb-4 print:mb-3">
             <p className="text-xl md:text-2xl leading-tight text-slate-900">Agenda Kegiatan</p>
             <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight uppercase text-slate-950 leading-tight">
@@ -165,16 +177,16 @@ export default async function AgendaPrintPage({
             )}
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto print:overflow-visible">
             <table className="concept-print-table min-w-full text-xs md:text-sm">
               <colgroup>
                 <col style={{ width: "5%" }} />
                 <col style={{ width: "12%" }} />
+                <col style={{ width: "22%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "11%" }} />
                 <col style={{ width: "20%" }} />
                 <col style={{ width: "12%" }} />
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "27%" }} />
-                <col style={{ width: "14%" }} />
               </colgroup>
               <thead>
                 <tr>
@@ -271,15 +283,14 @@ export default async function AgendaPrintPage({
               })}
             </div>
           )}
+          <PrintSignatureBlock
+            nama={namaLengkap}
+            jabatan={jabatan}
+            nip={nip}
+            tanggalCetak={formatTanggal(new Date().toISOString(), "d MMMM yyyy")}
+            signatureUrl={signatureUrl}
+          />
         </section>
-
-        <PrintSignatureBlock
-          nama={namaLengkap}
-          jabatan={jabatan}
-          nip={nip}
-          tanggalCetak={formatTanggal(new Date().toISOString(), "d MMMM yyyy")}
-          signatureUrl={signatureUrl}
-        />
       </main>
     </div>
   );

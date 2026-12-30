@@ -90,24 +90,24 @@ export default async function AgendaDetailPrintPage({
     .getPublicUrl(`${user.id}/profile-signature`).data.publicUrl;
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-surface-50 text-slate-900 print:bg-white">
       <AutoPrintTrigger enabled={autoprint === "1"} />
 
       <div className="print:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-surface-200 px-4 py-3">
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-[210mm] mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-sm font-bold text-slate-800">
               {isCatatanMode ? "Cetak Catatan & Tindak Lanjut" : "Cetak Notulen Rapat"}
             </p>
             <p className="text-xs text-slate-500">
-              Siap cetak A4 atau simpan sebagai PDF
+              Siap cetak A4 (210 × 297 mm) atau simpan sebagai PDF
             </p>
           </div>
           <PrintActions />
         </div>
       </div>
 
-      <main className="print-sheet max-w-4xl mx-auto px-5 py-6 print:px-0 print:py-0 space-y-5">
+      <main className="print-sheet mx-auto w-full max-w-[210mm] md:min-h-[297mm] md:my-6 bg-white md:border md:border-surface-200 md:rounded-xl md:shadow-card px-5 py-6 md:p-[12mm] print:max-w-none print:min-h-0 print:m-0 print:p-0 print:border-0 print:rounded-none print:shadow-none space-y-5">
         <header className="text-center border-b-2 border-slate-900 pb-3">
           <h1 className="font-display text-lg font-bold tracking-wide uppercase">
             {isCatatanMode ? "CATATAN SETELAH KEGIATAN & TINDAK LANJUT" : "NOTULEN RAPAT / KEGIATAN"}
